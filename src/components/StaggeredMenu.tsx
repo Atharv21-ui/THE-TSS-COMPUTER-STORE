@@ -48,8 +48,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   displaySocials = true,
   displayItemNumbering = true,
   className,
-  menuButtonColor = '#fff',
-  openMenuButtonColor = '#fff',
+  menuButtonColor = 'var(--card-text)',
+  openMenuButtonColor = 'var(--card-text)',
   changeMenuColorOnOpen = true,
   accentColor = '#5227FF',
   isFixed = false,
@@ -451,7 +451,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             window.scrollTo(0, 0);
             closeMenu(); 
           }} 
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', color: '#fff' }}
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--card-text)' }}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--accent-color, #00ccff)' }}>
             <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
@@ -473,13 +473,13 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'rgba(12, 12, 18, 0.85)',
+              background: 'var(--card-bg-transparent)',
               backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
+              border: '1px solid var(--card-border)',
               borderRadius: '50%',
               width: '36px',
               height: '36px',
-              color: '#fff',
+              color: 'var(--card-text)',
               cursor: 'pointer',
               transition: 'all 0.3s ease'
             }}
@@ -488,7 +488,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               e.currentTarget.style.transform = 'scale(1.05)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.color = 'var(--card-text)';
               e.currentTarget.style.transform = 'scale(1)';
             }}
           >
@@ -504,13 +504,13 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'rgba(12, 12, 18, 0.85)',
+              background: 'var(--card-bg-transparent)',
               backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
+              border: '1px solid var(--card-border)',
               borderRadius: '50%',
               width: '36px',
               height: '36px',
-              color: '#fff',
+              color: 'var(--card-text)',
               cursor: 'pointer',
               transition: 'all 0.3s ease'
             }}
@@ -519,7 +519,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               e.currentTarget.style.transform = 'scale(1.05)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.color = 'var(--card-text)';
               e.currentTarget.style.transform = 'scale(1)';
             }}
           >
@@ -532,9 +532,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: 'rgba(12, 12, 18, 0.85)',
+              background: 'var(--card-bg-transparent)',
               backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
+              border: '1px solid var(--card-border)',
               borderRadius: '24px',
               padding: '3px 4px',
               gap: '4px',
@@ -552,7 +552,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                 border: 'none',
                 cursor: 'pointer',
                 background: language === 'en' ? 'var(--accent-color, #00ccff)' : 'transparent',
-                color: language === 'en' ? '#000' : '#888',
+                color: language === 'en' ? 'var(--bg-main)' : 'var(--card-text-muted)',
                 transition: 'all 0.3s ease',
                 fontWeight: '800'
               }}
@@ -568,7 +568,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                 border: 'none',
                 cursor: 'pointer',
                 background: language === 'hi' ? 'var(--accent-color, #00ccff)' : 'transparent',
-                color: language === 'hi' ? '#000' : '#888',
+                color: language === 'hi' ? 'var(--bg-main)' : 'var(--card-text-muted)',
                 transition: 'all 0.3s ease',
                 fontWeight: '800'
               }}
@@ -592,11 +592,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               alignItems: 'center',
               gap: '6px',
               padding: '8px 16px',
-              background: 'rgba(12, 12, 18, 0.85)',
+              background: 'var(--card-bg-transparent)',
               backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
+              border: '1px solid var(--card-border)',
               borderRadius: '24px',
-              color: '#fff',
+              color: 'var(--card-text)',
               fontSize: '13px',
               fontWeight: '700'
             }}

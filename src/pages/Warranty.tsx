@@ -38,7 +38,7 @@ export default function Warranty() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '30px', marginTop: '60px' }}>
         
         {/* Tier 1 */}
-        <div className="warranty-card" style={{ background: '#111', padding: '40px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+        <div className="warranty-card" style={{ background: 'var(--card-bg)', padding: '40px', borderRadius: '12px', border: '1px solid var(--card-border)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <ShieldAlert size={48} color="var(--accent-color)" style={{ marginBottom: '20px' }} />
           <h3 className="font-heading" style={{ fontSize: '1.5rem', marginBottom: '10px' }}>STANDARD CARE</h3>
           <h4 style={{ color: 'var(--accent-color)', marginBottom: '20px' }}>Included (1 Year)</h4>
@@ -53,7 +53,7 @@ export default function Warranty() {
         </div>
 
         {/* Tier 2 */}
-        <div className="warranty-card" style={{ background: '#111', padding: '40px', borderRadius: '12px', border: '1px solid var(--accent-color)', boxShadow: '0 0 20px rgba(0,85,255,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', transform: 'scale(1.05)', zIndex: 10 }}>
+        <div className="warranty-card" style={{ background: 'var(--card-bg)', padding: '40px', borderRadius: '12px', border: '1px solid var(--accent-color)', boxShadow: '0 0 20px rgba(0,85,255,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', transform: 'scale(1.05)', zIndex: 10 }}>
           <ShieldCheck size={48} color="var(--accent-color)" style={{ marginBottom: '20px' }} />
           <h3 className="font-heading" style={{ fontSize: '1.5rem', marginBottom: '10px' }}>PRO CARE</h3>
           <h4 style={{ color: 'var(--accent-color)', marginBottom: '20px' }}>₹14,999 (3 Years)</h4>
@@ -69,7 +69,7 @@ export default function Warranty() {
         </div>
 
         {/* Tier 3 */}
-        <div className="warranty-card" style={{ background: '#111', padding: '40px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+        <div className="warranty-card" style={{ background: 'var(--card-bg)', padding: '40px', borderRadius: '12px', border: '1px solid var(--card-border)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <Shield size={48} color="var(--accent-color)" style={{ marginBottom: '20px' }} />
           <h3 className="font-heading" style={{ fontSize: '1.5rem', marginBottom: '10px' }}>ULTIMATE CARE</h3>
           <h4 style={{ color: 'var(--accent-color)', marginBottom: '20px' }}>₹29,999 (5 Years)</h4>
@@ -87,18 +87,18 @@ export default function Warranty() {
       </div>
 
       {/* STORE TIMINGS & CONTACT HELPLINES */}
-      <div style={{ marginTop: '60px', background: 'rgba(15, 15, 22, 0.8)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '16px', padding: '35px' }}>
-        <h3 className="font-heading" style={{ fontSize: '1.8rem', color: '#fff', marginBottom: '20px' }}>STORE TIMINGS & HELP LINES</h3>
+      <div style={{ marginTop: '60px', background: 'rgba(15, 15, 22, 0.8)', border: '1px solid var(--card-border)', borderRadius: '16px', padding: '35px' }}>
+        <h3 className="font-heading" style={{ fontSize: '1.8rem', color: 'var(--card-text)', marginBottom: '20px' }}>STORE TIMINGS & HELP LINES</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
           <div style={{ background: '#0a0a10', padding: '20px', borderRadius: '10px', border: '1px solid #222' }}>
             <h4 className="font-heading" style={{ color: 'var(--accent-color)', fontSize: '1.1rem', marginBottom: '10px' }}>STORE HOURS</h4>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', color: '#ccc' }}>
               <tbody>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--card-border)' }}>
                   <td style={{ padding: '6px 0' }}>🕙 <strong>Opening Time:</strong></td>
                   <td style={{ padding: '6px 0', textAlign: 'right' }}>10:00 AM</td>
                 </tr>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--card-border)' }}>
                   <td style={{ padding: '6px 0' }}>🕗 <strong>Closing Time:</strong></td>
                   <td style={{ padding: '6px 0', textAlign: 'right' }}>8:00 PM</td>
                 </tr>
@@ -111,12 +111,12 @@ export default function Warranty() {
           </div>
           <div style={{ background: '#0a0a10', padding: '20px', borderRadius: '10px', border: '1px solid #222' }}>
             <h4 className="font-heading" style={{ color: 'var(--accent-color)', fontSize: '1.1rem', marginBottom: '10px' }}>SUPPORT & TECHNICAL HELP</h4>
-            <p style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 'bold' }}>73176-05285</p>
+            <p style={{ color: 'var(--card-text)', fontSize: '1.4rem', fontWeight: 'bold' }}>73176-05285</p>
             <p style={{ color: '#888', fontSize: '12px' }}>Call / WhatsApp for technical assistance</p>
           </div>
           <div style={{ background: '#0a0a10', padding: '20px', borderRadius: '10px', border: '1px solid #222' }}>
             <h4 className="font-heading" style={{ color: 'var(--accent-color)', fontSize: '1.1rem', marginBottom: '10px' }}>SALE'S & AMC PLAN HELP</h4>
-            <p style={{ color: '#fff', fontSize: '1.4rem', fontWeight: 'bold' }}>94541-84285</p>
+            <p style={{ color: 'var(--card-text)', fontSize: '1.4rem', fontWeight: 'bold' }}>94541-84285</p>
             <p style={{ color: '#888', fontSize: '12px' }}>Call for sales, bulk orders & AMC coverage</p>
           </div>
         </div>
@@ -124,31 +124,31 @@ export default function Warranty() {
 
       {/* IMPORTANT STORE POLICIES */}
       <div style={{ marginTop: '50px' }}>
-        <h3 className="font-heading" style={{ fontSize: '2rem', marginBottom: '25px', color: '#fff' }}>IMPORTANT STORE POLICIES</h3>
+        <h3 className="font-heading" style={{ fontSize: '2rem', marginBottom: '25px', color: 'var(--card-text)' }}>IMPORTANT STORE POLICIES</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
           
-          <div style={{ background: '#111', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ background: 'var(--card-bg)', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <h4 className="font-heading" style={{ color: '#ff4444', fontSize: '1.2rem', marginBottom: '10px' }}>NO REFUND POLICY</h4>
             <p style={{ color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
               Once a product is sold, no refund will be provided under any circumstances.
             </p>
           </div>
 
-          <div style={{ background: '#111', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ background: 'var(--card-bg)', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <h4 className="font-heading" style={{ color: 'var(--accent-color)', fontSize: '1.2rem', marginBottom: '10px' }}>REPLACEMENT POLICY</h4>
             <p style={{ color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
               Products will be replaced only if they are covered under the manufacturer's warranty. Replacement will be processed through the Authorized Service Center only. The final decision regarding replacement is subject to the manufacturer's warranty terms and inspection.
             </p>
           </div>
 
-          <div style={{ background: '#111', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ background: 'var(--card-bg)', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <h4 className="font-heading" style={{ color: '#ffaa00', fontSize: '1.2rem', marginBottom: '10px' }}>DAMAGED PRODUCTS & BURNT</h4>
             <p style={{ color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
               Physically damaged, broken, burnt, liquid-damaged, track cut, or tampered products are not eligible for replacement or warranty. Such items will be handled only as per the Authorized Service Center's policy.
             </p>
           </div>
 
-          <div style={{ background: '#111', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ background: 'var(--card-bg)', padding: '25px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <h4 className="font-heading" style={{ color: 'var(--accent-color)', fontSize: '1.2rem', marginBottom: '10px' }}>SERVICE & PICKUP TIMINGS</h4>
             <p style={{ color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
               Device submission and pickup timings are 10:00 AM to 8:00 PM. Customers are requested to collect repaired devices within the informed period.
@@ -159,8 +159,8 @@ export default function Warranty() {
       </div>
 
       {/* DETAILED WARRANTY TERMS & CONDITIONS */}
-      <div className="warranty-text" style={{ marginTop: '60px', background: 'rgba(10, 10, 15, 0.9)', padding: '40px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
-        <h3 className="font-heading" style={{ fontSize: '2rem', marginBottom: '20px', color: '#fff' }}>WARRANTY TERMS & CONDITIONS</h3>
+      <div className="warranty-text" style={{ marginTop: '60px', background: 'rgba(10, 10, 15, 0.9)', padding: '40px', borderRadius: '16px', border: '1px solid var(--card-border)' }}>
+        <h3 className="font-heading" style={{ fontSize: '2rem', marginBottom: '20px', color: 'var(--card-text)' }}>WARRANTY TERMS & CONDITIONS</h3>
         <p className="text-muted" style={{ lineHeight: '1.9', fontSize: '14px', color: '#ccc' }}>
           <strong>All disputes subject to JHANSI Jurisdiction only.</strong><br />
           Track Cut & Physical Damaged, No Warranty on Burnt. Only Manufacturers / Suppliers verdict would be final in matters of guarantee/warranty. Please check terms before accepting delivery. Warranty of parts by Authorised Service Center. E&OE. No Warranty of software.

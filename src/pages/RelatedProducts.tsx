@@ -236,12 +236,12 @@ export default function RelatedProducts() {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span className="badge" style={{ background: 'var(--accent-color, #00ccff)', color: '#000', fontWeight: '800' }}>
+              <span className="badge" style={{ background: 'var(--accent-color, #00ccff)', color: 'var(--bg-main)', fontWeight: '800' }}>
                 ADDED TO CART
               </span>
               <span style={{ color: '#aaa', fontSize: '13px' }}>{cartItems.length} items in cart</span>
             </div>
-            <h2 className="font-heading" style={{ fontSize: '22px', margin: '4px 0', color: '#fff' }}>
+            <h2 className="font-heading" style={{ fontSize: '22px', margin: '4px 0', color: 'var(--card-text)' }}>
               {addedProduct?.title || 'Selected Item Added Successfully!'}
             </h2>
             <p style={{ margin: 0, color: '#888', fontSize: '14px' }}>
@@ -260,7 +260,7 @@ export default function RelatedProducts() {
               borderRadius: '8px',
               border: '1px solid rgba(255, 255, 255, 0.2)',
               background: 'transparent',
-              color: '#fff',
+              color: 'var(--card-text)',
               cursor: 'pointer',
               fontWeight: '600',
               fontSize: '13px'
@@ -281,7 +281,7 @@ export default function RelatedProducts() {
                 padding: '12px 24px',
                 borderRadius: '8px',
                 background: 'var(--accent-color, #00ccff)',
-                color: '#000',
+                color: 'var(--bg-main)',
                 border: 'none',
                 fontWeight: '800',
                 cursor: 'pointer',
@@ -299,7 +299,7 @@ export default function RelatedProducts() {
       {/* 2. SECTION HEADER & RECOMMENDATIONS */}
       <div className="rp-content">
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255, 255, 255, 0.05)', padding: '6px 16px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', letterSpacing: '1px', marginBottom: '12px', color: 'var(--accent-color, #00ccff)' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'var(--card-border)', padding: '6px 16px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', letterSpacing: '1px', marginBottom: '12px', color: 'var(--accent-color, #00ccff)' }}>
             <Sparkles size={14} /> COMPLETE YOUR ECOSYSTEM
           </div>
           <h1 className="section-title font-heading" style={{ fontSize: '36px', marginBottom: '10px' }}>
@@ -331,9 +331,9 @@ export default function RelatedProducts() {
                   gap: '8px',
                   padding: '10px 20px',
                   borderRadius: '24px',
-                  border: isSelected ? '1px solid var(--accent-color, #00ccff)' : '1px solid rgba(255, 255, 255, 0.1)',
+                  border: isSelected ? '1px solid var(--accent-color, #00ccff)' : '1px solid var(--card-border)',
                   background: isSelected ? 'rgba(0, 204, 255, 0.15)' : 'rgba(18, 18, 24, 0.6)',
-                  color: isSelected ? '#fff' : '#888',
+                  color: isSelected ? 'var(--card-text)' : '#888',
                   fontWeight: isSelected ? '700' : '500',
                   cursor: 'pointer',
                   transition: 'all 0.3s ease',

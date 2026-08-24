@@ -71,9 +71,9 @@ export default function Faq() {
             className="faq-item"
             style={{ 
               marginBottom: '20px', 
-              background: '#111', 
+              background: 'var(--card-bg)', 
               borderRadius: '8px', 
-              border: '1px solid rgba(255,255,255,0.05)',
+              border: '1px solid var(--card-border)',
               overflow: 'hidden'
             }}
           >
@@ -87,7 +87,7 @@ export default function Faq() {
                 alignItems: 'center',
                 background: 'transparent',
                 border: 'none',
-                color: 'white',
+                color: 'var(--card-text)',
                 cursor: 'pointer',
                 textAlign: 'left',
                 outline: 'none'
@@ -99,7 +99,7 @@ export default function Faq() {
               <motion.div
                 animate={{ rotate: openIndex === index ? 180 : 0 }}
                 transition={{ duration: 0.3 }}
-                style={{ color: openIndex === index ? 'var(--accent-color)' : 'white' }}
+                style={{ color: openIndex === index ? 'var(--accent-color)' : 'var(--card-text)' }}
               >
                 <ChevronDown />
               </motion.div>

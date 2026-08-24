@@ -245,28 +245,28 @@ export default function Checkout() {
           {/* Right Column: Checkout Form */}
           <form className="checkout-panel" onSubmit={handlePlaceOrder} style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
             
-            <div style={{ background: '#111', padding: '30px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ background: 'var(--card-bg)', padding: '30px', borderRadius: '12px', border: '1px solid var(--card-border)' }}>
               <h3 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '20px' }}>1. SHIPPING LOGISTICS</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
-                <FloatingInput label="First Name" required type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} bgContext="#111" />
-                <FloatingInput label="Last Name" required type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} bgContext="#111" />
+                <FloatingInput label="First Name" required type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} bgContext="var(--card-bg)" />
+                <FloatingInput label="Last Name" required type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} bgContext="var(--card-bg)" />
               </div>
               <div style={{ marginBottom: '20px' }}>
-                <FloatingInput label="Delivery Address" required type="text" value={address} onChange={(e) => setAddress(e.target.value)} bgContext="#111" />
+                <FloatingInput label="Delivery Address" required type="text" value={address} onChange={(e) => setAddress(e.target.value)} bgContext="var(--card-bg)" />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
-                <FloatingInput label="City" required type="text" value={city} onChange={(e) => setCity(e.target.value)} bgContext="#111" />
-                <FloatingInput label="Postal Code" required type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} bgContext="#111" />
+                <FloatingInput label="City" required type="text" value={city} onChange={(e) => setCity(e.target.value)} bgContext="var(--card-bg)" />
+                <FloatingInput label="Postal Code" required type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} bgContext="var(--card-bg)" />
               </div>
             </div>
 
-            <div style={{ background: '#111', padding: '30px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ background: 'var(--card-bg)', padding: '30px', borderRadius: '12px', border: '1px solid var(--card-border)' }}>
               <h3 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '15px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 2. PAY VIA RAZORPAY <Shield size={18} color="var(--accent-color)" />
               </h3>
 
               <div style={{ padding: '20px', background: 'rgba(57, 195, 239, 0.05)', border: '1px solid rgba(57, 195, 239, 0.2)', borderRadius: '8px' }}>
-                <p style={{ margin: '0 0 12px 0', color: '#fff', fontSize: '14px', fontWeight: '500' }}>
+                <p style={{ margin: '0 0 12px 0', color: 'var(--card-text)', fontSize: '14px', fontWeight: '500' }}>
                   Secure payment gateway supported modes:
                 </p>
                 <div style={{ display: 'flex', gap: '20px', color: 'var(--accent-color)', fontSize: '13px', flexWrap: 'wrap' }}>

@@ -5,6 +5,13 @@
   --accent-color: #ff0000; /* Default red */
   --bg-dark: #ffffff;
   
+  --card-bg: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.1);
+  --card-text: #0f172a;
+  --card-text-muted: rgba(15, 23, 42, 0.7);
+  --card-hover: #f1f5f9;
+  --card-bg-transparent: rgba(255, 255, 255, 0.6);
+  
   --font-heading: 'Syncopate', sans-serif;
   --font-ui: 'Inter', sans-serif;
 }
@@ -13,7 +20,14 @@
   --bg-main: #0c0c12; /* Deep dark background */
   --text-main: #f8fafc;
   --text-muted: rgba(248, 250, 252, 0.7);
-  --bg-dark: #ffffff;
+  --bg-dark: #0c0c12;
+  
+  --card-bg: #111111;
+  --card-border: rgba(255, 255, 255, 0.05);
+  --card-text: #ffffff;
+  --card-text-muted: rgba(255, 255, 255, 0.7);
+  --card-hover: #1a1a1a;
+  --card-bg-transparent: rgba(10, 10, 10, 0.6);
 }
 
 * {

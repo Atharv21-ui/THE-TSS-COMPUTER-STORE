@@ -71,9 +71,9 @@ export const TracingBeam = ({
             }}
             animate={{
               backgroundColor:
-                scrollYProgress.get() > 0 ? "white" : "var(--accent-color)",
+                scrollYProgress.get() > 0 ? "var(--card-text)" : "var(--accent-color)",
               borderColor:
-                scrollYProgress.get() > 0 ? "white" : "var(--accent-color)",
+                scrollYProgress.get() > 0 ? "var(--card-text)" : "var(--accent-color)",
             }}
             className="tracing-beam-dot-inner"
           />

@@ -137,9 +137,9 @@ export default function Layout() {
             { label: 'Instagram', link: 'https://instagram.com' },
             { label: 'YouTube', link: 'https://youtube.com' }
           ]}
-          colors={['#111', '#222']}
+          colors={['var(--card-bg)', '#222']}
           accentColor="var(--accent-color)"
-          menuButtonColor="#fff"
+          menuButtonColor="var(--card-text)"
           openMenuButtonColor="var(--accent-color)"
         />
       </div>

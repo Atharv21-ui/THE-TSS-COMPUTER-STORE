@@ -65,7 +65,7 @@ export default function StoreInfo() {
 
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', color: '#ccc', margin: '14px 0' }}>
               <tbody>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                <tr style={{ borderBottom: '1px solid var(--card-border)' }}>
                   <td style={{ padding: '4px 0' }}>🕙 <strong>Timings:</strong></td>
                   <td style={{ padding: '4px 0', textAlign: 'right' }}>10:00 AM – 8:00 PM (Off: Saturday)</td>
                 </tr>

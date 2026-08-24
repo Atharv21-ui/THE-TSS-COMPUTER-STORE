@@ -356,19 +356,19 @@ export default function Account() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <button 
               onClick={() => handleTabChange('profile')}
-              style={{ background: 'none', border: 'none', color: activeTab === 'profile' ? 'var(--accent-color)' : '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
+              style={{ background: 'none', border: 'none', color: activeTab === 'profile' ? 'var(--accent-color)' : 'var(--card-text)', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
             >
               <UserIcon size={18} /> Identity Profile
             </button>
             <button 
               onClick={() => handleTabChange('orders')}
-              style={{ background: 'none', border: 'none', color: activeTab === 'orders' ? 'var(--accent-color)' : '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
+              style={{ background: 'none', border: 'none', color: activeTab === 'orders' ? 'var(--accent-color)' : 'var(--card-text)', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
             >
               <Package size={18} /> Order Log
             </button>
             <button 
               onClick={() => handleTabChange('settings')}
-              style={{ background: 'none', border: 'none', color: activeTab === 'settings' ? 'var(--accent-color)' : '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
+              style={{ background: 'none', border: 'none', color: activeTab === 'settings' ? 'var(--accent-color)' : 'var(--card-text)', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
             >
               <Settings size={18} /> Configuration
             </button>
@@ -385,7 +385,7 @@ export default function Account() {
         </div>
 
         {/* Dynamic Content Panel */}
-        <div className="info-panel account-tab-content" ref={infoRef} style={{ flexGrow: 1, maxWidth: '800px', background: 'rgba(10,10,10,0.6)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.05)', padding: '40px', borderRadius: '12px' }}>
+        <div className="info-panel account-tab-content" ref={infoRef} style={{ flexGrow: 1, maxWidth: '800px', background: 'var(--card-bg-transparent)', backdropFilter: 'blur(10px)', border: '1px solid var(--card-border)', padding: '40px', borderRadius: '12px' }}>
           
           {activeTab === 'profile' && (
             <>
@@ -442,7 +442,7 @@ export default function Account() {
               
               <div className="stagger-text" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {/* Mock Order 1 */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: '#111', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px' }}>
                   <div>
                     <span className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Order #TSS-8892-X</span>
                     <h4 style={{ fontSize: '16px', margin: '5px 0' }}>TSS Blade X1 (Cyber Blue)</h4>
@@ -455,7 +455,7 @@ export default function Account() {
                 </div>
 
                 {/* Mock Order 2 */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: '#111', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px' }}>
                   <div>
                     <span className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Order #TSS-7104-Y</span>
                     <h4 style={{ fontSize: '16px', margin: '5px 0' }}>Quantum Mechanical Keyboard</h4>
@@ -491,15 +491,15 @@ export default function Account() {
                   </div>
                 </div>
 
-                <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '30px' }}>
+                <div style={{ borderTop: '1px solid var(--card-border)', paddingTop: '30px' }}>
                   <h4 style={{ fontSize: '14px', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '15px', color: 'var(--accent-color)' }}>Payment Channels</h4>
                   {user?.savedPaymentMethod ? (
-                    <div style={{ background: '#111', padding: '15px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <div style={{ background: 'var(--card-bg)', padding: '15px', borderRadius: '8px', border: '1px solid var(--card-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                       <span>•••• •••• •••• {user.savedPaymentMethod.cardNumber.slice(-4)} (Exp: {user.savedPaymentMethod.expiry})</span>
                       <button style={{ background: 'none', border: 'none', color: '#ff3333', cursor: 'pointer', fontSize: '12px', textTransform: 'uppercase' }}>Remove</button>
                     </div>
                   ) : (
-                    <div style={{ background: '#111', padding: '15px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <div style={{ background: 'var(--card-bg)', padding: '15px', borderRadius: '8px', border: '1px solid var(--card-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                       <span className="text-zinc-500">No saved payment methods. Add one during checkout.</span>
                     </div>
                   )}

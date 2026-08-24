@@ -73,14 +73,14 @@ export default function Downloads() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '40px', marginTop: '60px' }}>
         {categories.map((cat, idx) => (
           <div key={idx} className="download-category" style={{ 
-            background: '#111', 
+            background: 'var(--card-bg)', 
             borderRadius: '12px', 
-            border: '1px solid rgba(255,255,255,0.05)',
+            border: '1px solid var(--card-border)',
             overflow: 'hidden'
           }}>
             <div style={{ 
               padding: '24px', 
-              borderBottom: '1px solid rgba(255,255,255,0.05)',
+              borderBottom: '1px solid var(--card-border)',
               display: 'flex',
               alignItems: 'center',
               gap: '16px'
@@ -98,11 +98,11 @@ export default function Downloads() {
                   justifyContent: 'space-between', 
                   alignItems: 'center', 
                   padding: '20px 24px',
-                  borderBottom: i !== cat.items.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                  borderBottom: i !== cat.items.length - 1 ? '1px solid var(--card-border)' : 'none',
                   transition: 'background-color 0.2s ease',
                   cursor: 'pointer'
                 }}
-                className="hover:bg-[#1a1a1a]"
+                className="hover:bg-[var(--card-hover)]"
                 >
                   <div>
                     <h4 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '4px' }}>{item.name}</h4>

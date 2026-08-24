@@ -82,7 +82,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Sales & Demand</h4>
-              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>tsstechit@gmail.com</p>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>tsstechit@gmail.com</p>
             </div>
           </div>
 
@@ -92,7 +92,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Support & Tech Help</h4>
-              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>tsstechit.service@gmail.com</p>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>tsstechit.service@gmail.com</p>
             </div>
           </div>
 
@@ -102,7 +102,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Support & Technical Help</h4>
-              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>+91 73176-05285</p>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>+91 73176-05285</p>
             </div>
           </div>
 
@@ -112,7 +112,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Sale's & AMC Taking Plan Help</h4>
-              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>+91 94541-84285</p>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>+91 94541-84285</p>
             </div>
           </div>
 
@@ -129,9 +129,9 @@ export default function Contact() {
 
         {/* Contact Form (Right Column) */}
         <form className="contact-form" onSubmit={handleSubmit} style={{
-          background: 'rgba(10, 10, 10, 0.6)',
+          background: 'var(--card-bg-transparent)',
           backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(255,255,255,0.05)',
+          border: '1px solid var(--card-border)',
           padding: '40px',
           borderRadius: '12px',
           display: 'flex',
@@ -152,19 +152,19 @@ export default function Contact() {
           )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-            <FloatingInput label="First Name *" required type="text" bgContext="#111" value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} />
-            <FloatingInput label="Last Name" type="text" bgContext="#111" value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} />
+            <FloatingInput label="First Name *" required type="text" bgContext="var(--card-bg)" value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} />
+            <FloatingInput label="Last Name" type="text" bgContext="var(--card-bg)" value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-            <FloatingInput label="Mobile / Phone Number *" required type="tel" bgContext="#111" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
-            <FloatingInput label="Email Address *" required type="email" bgContext="#111" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
+            <FloatingInput label="Mobile / Phone Number *" required type="tel" bgContext="var(--card-bg)" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
+            <FloatingInput label="Email Address *" required type="email" bgContext="var(--card-bg)" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
           </div>
           
           <select 
             value={formData.category} 
             onChange={e => setFormData({...formData, category: e.target.value})}
-            style={{ width: '100%', padding: '16px', background: '#111', border: '1px solid #333', color: '#fff', borderRadius: '4px', appearance: 'none' }}
+            style={{ width: '100%', padding: '16px', background: 'var(--card-bg)', border: '1px solid #333', color: 'var(--card-text)', borderRadius: '4px', appearance: 'none' }}
           >
             <option>General Inquiry</option>
             <option>Technical Support</option>
@@ -172,7 +172,7 @@ export default function Contact() {
             <option>Sales & Enterprise</option>
           </select>
           
-          <FloatingInput label="How can we help you?" required isTextArea rows={5} bgContext="#111" value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} />
+          <FloatingInput label="How can we help you?" required isTextArea rows={5} bgContext="var(--card-bg)" value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} />
           
           <div style={{ marginTop: '10px', alignSelf: 'flex-start' }}>
             <AnimatedButton text={submitStatus === 'loading' ? 'SENDING...' : 'SEND MESSAGE'} />
