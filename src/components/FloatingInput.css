@@ -14,7 +14,7 @@
   background-color: transparent;
   border-radius: 4px;
   width: 100%;
-  color: var(--text-main);
+  color: inherit;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 

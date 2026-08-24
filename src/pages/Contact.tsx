@@ -81,8 +81,18 @@ export default function Contact() {
               <Mail size={24} />
             </div>
             <div>
-              <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Email Support</h4>
-              <p className="text-muted">support@tss-hardware.com</p>
+              <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Sales & Demand</h4>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>tsstechit@gmail.com</p>
+            </div>
+          </div>
+
+          <div className="contact-item" style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
+            <div style={{ padding: '16px', background: 'rgba(255,51,0,0.1)', borderRadius: '50%', color: 'var(--accent-color)' }}>
+              <Mail size={24} />
+            </div>
+            <div>
+              <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Support & Tech Help</h4>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>tsstechit.service@gmail.com</p>
             </div>
           </div>
 
