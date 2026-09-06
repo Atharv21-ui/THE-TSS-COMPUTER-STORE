@@ -716,7 +716,8 @@ export default function AdminDashboard() {
                         { name: 'Desktops', count: products.filter(p => p.category === 'desktops').length, color: '#ff3366' },
                         { name: 'LED TV', count: products.filter(p => p.category === 'led-tv').length, color: '#9933ff' },
                         { name: 'Printers', count: products.filter(p => p.category === 'printers').length, color: '#ffaa00' },
-                        { name: 'Accessories', count: products.filter(p => p.category === 'accessories').length, color: '#00ffcc' }
+                        { name: 'Accessories', count: products.filter(p => p.category === 'accessories').length, color: '#00ffcc' },
+                        { name: 'Refurbished', count: products.filter(p => p.category === 'refurbished').length, color: '#00e5ff' }
                       ];
                       return cats.map((cat) => {
                         const pct = Math.round((cat.count / total) * 100);
@@ -1519,6 +1520,7 @@ export default function AdminDashboard() {
                       <option value="printers">printers</option>
                       <option value="led-tv">led tv</option>
                       <option value="accessories">accessories</option>
+                      <option value="refurbished">refurbished</option>
                     </select>
                   </div>
                   

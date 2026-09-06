@@ -175,7 +175,7 @@ export default function Account() {
     return (
       <div className="hero-wrapper" style={{ overflow: 'hidden', minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
         <div style={{ height: '60px' }}></div>
-        <div className="max-w-md w-full bg-[#0c0c0c] border border-zinc-900 rounded-xl p-8 space-y-6 shadow-[0_0_50px_rgba(0,0,0,0.8)] z-10">
+        <div className="max-w-md w-full bg-[#0c0c0c] text-white border border-zinc-900 rounded-xl p-8 space-y-6 shadow-[0_0_50px_rgba(0,0,0,0.8)] z-10">
           <div className="text-center">
             <h2 className="font-heading text-3xl tracking-widest text-white">
               {authMode === 'login' ? 'TSS TERMINAL LOGIN' : 'CREATE ACCOUNT'}
@@ -193,7 +193,7 @@ export default function Account() {
                 value={loginEmail} 
                 onChange={(e) => setLoginEmail(e.target.value)} 
                 required 
-                bgContext="#f8fafc" 
+                bgContext="#0c0c0c" 
               />
               <FloatingInput 
                 label="PASSWORD" 
@@ -201,7 +201,7 @@ export default function Account() {
                 value={loginPassword} 
                 onChange={(e) => setLoginPassword(e.target.value)} 
                 required 
-                bgContext="#f8fafc" 
+                bgContext="#0c0c0c" 
               />
               <button 
                 type="submit" 
@@ -238,7 +238,7 @@ export default function Account() {
                 value={regName} 
                 onChange={(e) => setRegName(e.target.value)} 
                 required 
-                bgContext="#f8fafc" 
+                bgContext="#0c0c0c" 
               />
               <FloatingInput 
                 label="EMAIL ADDRESS" 
@@ -246,7 +246,7 @@ export default function Account() {
                 value={regEmail} 
                 onChange={(e) => setRegEmail(e.target.value)} 
                 required 
-                bgContext="#f8fafc" 
+                bgContext="#0c0c0c" 
               />
               <FloatingInput 
                 label="PASSWORD" 
@@ -254,7 +254,7 @@ export default function Account() {
                 value={regPassword} 
                 onChange={(e) => setRegPassword(e.target.value)} 
                 required 
-                bgContext="#f8fafc" 
+                bgContext="#0c0c0c" 
               />
               <FloatingInput 
                 label="DELIVERY ADDRESS" 
@@ -262,7 +262,7 @@ export default function Account() {
                 value={regAddress} 
                 onChange={(e) => setRegAddress(e.target.value)} 
                 required 
-                bgContext="#f8fafc" 
+                bgContext="#0c0c0c" 
               />
               <button 
                 type="submit" 

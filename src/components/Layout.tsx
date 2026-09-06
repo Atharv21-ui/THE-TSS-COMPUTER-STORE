@@ -247,6 +247,25 @@ export default function Layout() {
             </form>
           )}
         </div>
+        <div 
+          className="footer-copyright" 
+          style={{ 
+            gridColumn: '1 / -1', 
+            borderTop: '1px solid rgba(128, 128, 128, 0.2)', 
+            paddingTop: '20px', 
+            marginTop: '10px', 
+            display: 'flex', 
+            justify: 'space-between', 
+            alignItems: 'center', 
+            flexWrap: 'wrap', 
+            gap: '10px', 
+            fontSize: '12px', 
+            color: 'var(--text-muted)' 
+          }}
+        >
+          <p style={{ margin: 0 }}>© 2026 THE TSS COMPUTER STORE. All rights reserved.</p>
+          <p style={{ margin: 0, opacity: 0.8 }}>copyright@2026</p>
+        </div>
       </footer>
 
       {/* Floating CTA Banner */}
