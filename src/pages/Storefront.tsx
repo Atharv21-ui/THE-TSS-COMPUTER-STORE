@@ -12,182 +12,30 @@ import { TracingBeam } from '../components/ui/tracing-beam';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
-import heroLaptopOne from '../assets/png/hero_laptop_one.png';
-import heroLaptopTwo from '../assets/png/hero_laptop_two.png';
-import heroKeyboard from '../assets/png/hero_keyboard.png';
 import './Storefront.css';
-
-interface HeroDeal {
-  id: string;
-  tag: string;
-  discount: string;
-  name: string;
-  subtitle: string;
-  hex: string;
-  price: string;
-  originalPrice: string;
-  image: string;
-  category: string;
-  specs: string[];
-}
 
 interface CatalogProduct extends ProductCardData {
   category?: string;
   stock?: number;
 }
 
-const HERO_DEALS: HeroDeal[] = [
-  {
-    id: 'laptop-1',
-    tag: "TODAY'S TOP DEAL",
-    discount: 'SAVE 18%',
-    name: 'TSS Blade X1 Gaming Laptop',
-    subtitle: 'Intel Core i9 14th Gen with RTX 4090 16GB and 16" 240Hz QHD+ OLED display for uncompromised gaming & rendering.',
-    hex: '#00ccff',
-    price: '₹1,49,999',
-    originalPrice: '₹1,82,999',
-    image: heroLaptopOne,
-    category: 'laptops',
-    specs: ['Core i9 14th Gen', 'RTX 4090 16GB', '16" 240Hz OLED', 'Vapor Cooling']
-  },
-  {
-    id: 'laptop-2',
-    tag: 'FLASH OFFER',
-    discount: 'SAVE 15%',
-    name: 'TSS Studio Pro Workstation',
-    subtitle: 'Titanium creator workstation engineered for 4K video editing, 3D workflows, and color-critical studio performance.',
-    hex: '#ff3300',
-    price: '₹1,29,999',
-    originalPrice: '₹1,52,999',
-    image: heroLaptopTwo,
-    category: 'laptops',
-    specs: ['Core i7 14th Gen', 'RTX 4080 12GB', '15.6" 4K OLED', 'Liquid Metal']
-  },
-  {
-    id: 'keyboard-1',
-    tag: 'LIMITED TIME DEAL',
-    discount: 'SAVE 25%',
-    name: 'TSS Quantum Mech RGB Keyboard',
-    subtitle: 'Aircraft-grade aluminum mechanical keyboard with hot-swappable tactile switches and ultra-low latency wireless.',
-    hex: '#00ff88',
-    price: '₹8,999',
-    originalPrice: '₹11,999',
-    image: heroKeyboard,
-    category: 'accessories',
-    specs: ['Hot-Swappable', 'Per-Key RGB', 'Low-Latency Wireless', 'Aluminum Body']
-  }
-];
+const HERO_ACCENT_PALETTE = ['#00ccff', '#ff3300', '#00ff88', '#ff0055', '#ffaa00'];
 
-const FALLBACK_PRODUCTS: CatalogProduct[] = [
-  {
-    id: 'fallback-blade-x1',
-    title: 'TSS BLADE X1',
-    price: '₹1,49,999',
-    src: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&q=80&w=600',
-    badge: 'DEAL • GAMING',
-    description: 'The ultimate portable gaming powerhouse.',
-    category: 'laptops',
-    stock: 15,
-    specs: [
-      { label: 'Processor', value: 'Intel Core i9-13900H' },
-      { label: 'Graphics', value: 'NVIDIA RTX 4080 (150W)' },
-      { label: 'Display', value: '16" QHD+ 240Hz OLED' },
-      { label: 'Memory', value: '32GB DDR5 5600MHz' }
-    ]
-  },
-  {
-    id: 'fallback-studio-pro',
-    title: 'TSS STUDIO PRO',
-    price: '₹1,29,999',
-    src: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&q=80&w=600',
-    badge: 'CREATORS',
-    description: 'Color accuracy and unmatched rendering speeds.',
-    category: 'laptops',
-    stock: 12,
-    specs: [
-      { label: 'Processor', value: 'Intel Core i7-13700H' },
-      { label: 'Graphics', value: 'NVIDIA RTX 4070 Studio' },
-      { label: 'Display', value: '16" 4K Mini-LED' },
-      { label: 'Memory', value: '64GB DDR5' }
-    ]
-  },
-  {
-    id: 'fallback-monolith',
-    title: 'TSS MONOLITH DESKTOP',
-    price: '₹1,89,999',
-    src: 'https://images.unsplash.com/photo-1587831990711-23ca6441447b?auto=format&fit=crop&q=80&w=600',
-    badge: 'TOP DEAL',
-    description: 'The pinnacle of custom desktop computing.',
-    category: 'desktops',
-    stock: 6,
-    specs: [
-      { label: 'Processor', value: 'Intel Core i9-14900K' },
-      { label: 'Graphics', value: 'NVIDIA RTX 4090 24GB' },
-      { label: 'Memory', value: '64GB DDR5 6000MHz' },
-      { label: 'Cooling', value: '360mm Liquid Cooling' }
-    ]
-  },
-  {
-    id: 'fallback-led-tv',
-    title: 'TSS VISION 4K MONITOR',
-    price: '₹34,999',
-    src: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&q=80&w=600',
-    badge: 'BESTSELLER',
-    description: 'Ultra-crisp 4K HDR LED display for work & entertainment.',
-    category: 'led-tv',
-    stock: 18,
-    specs: [
-      { label: 'Resolution', value: '3840 x 2160 4K UHD' },
-      { label: 'Refresh Rate', value: '144Hz Adaptive Sync' },
-      { label: 'Panel', value: 'IPS HDR10' }
-    ]
-  },
-  {
-    id: 'fallback-accessories',
-    title: 'TSS QUANTUM MECH KEYBOARD',
-    price: '₹8,999',
-    src: heroKeyboard,
-    badge: 'FLASH DEAL',
-    description: 'Precision mechanical peripherals built for speed.',
-    category: 'accessories',
-    stock: 25,
-    specs: [
-      { label: 'Switches', value: 'Hot-Swappable Tactile' },
-      { label: 'Connectivity', value: 'Tri-Mode Wireless + USB-C' },
-      { label: 'Chassis', value: 'CNC Aluminum' }
-    ]
-  },
-  {
-    id: 'fallback-refurbished',
-    title: 'TSS CERTIFIED REFURBISHED PRO',
-    price: '₹42,999',
-    src: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&q=80&w=600',
-    badge: 'VALUE PICK',
-    description: 'Multi-point inspected business laptops with TSS warranty.',
-    category: 'refurbished',
-    stock: 10,
-    specs: [
-      { label: 'Condition', value: 'Grade A+ Certified' },
-      { label: 'Warranty', value: 'TSS Store Warranty' },
-      { label: 'Storage', value: '512GB NVMe SSD' }
-    ]
-  },
-  {
-    id: 'fallback-service-amc',
-    title: 'TSS REPAIR & ANNUAL MAINTENANCE (AMC)',
-    price: '₹4,999',
-    src: 'https://images.unsplash.com/photo-1588702547919-26089e690ecc?auto=format&fit=crop&q=80&w=600',
-    badge: 'SERVICES',
-    description: 'Certified laptop/desktop repair, custom PC assembly, and yearly AMC coverage.',
-    category: 'services',
-    stock: 99,
-    specs: [
-      { label: 'Coverage', value: 'Laptops, Desktops, Printers & Networks' },
-      { label: 'Support', value: 'Onsite & In-Store Diagnostics' },
-      { label: 'Helpline', value: '+91 94541-84285' }
-    ]
+function extractSpecChips(specs: unknown): string[] {
+  if (Array.isArray(specs)) {
+    return specs
+      .map((s: any) => (s?.value ? String(s.value) : typeof s === 'string' ? s : ''))
+      .filter(Boolean)
+      .slice(0, 4);
   }
-];
+  if (specs && typeof specs === 'object') {
+    return Object.values(specs as Record<string, unknown>)
+      .map((v) => String(v))
+      .filter(Boolean)
+      .slice(0, 4);
+  }
+  return [];
+}
 
 function applyAccentColor(hex: string) {
   document.documentElement.style.setProperty('--accent-color', hex);
@@ -214,11 +62,18 @@ export default function Storefront() {
   const dealsRailRef = useRef<HTMLDivElement>(null);
   const catalogRef = useRef<HTMLElement>(null);
 
-  const activeDeal = HERO_DEALS[activeDealIndex];
+  // Only real laptops from inventory in the hero section
+  const allInventoryLaptops = products.filter(
+    (p) => (p.category || '').toLowerCase() === 'laptops'
+  );
+  const inStockLaptops = allInventoryLaptops.filter((p) => (p.stock ?? 1) > 0);
+  const heroLaptops = inStockLaptops.length > 0 ? inStockLaptops : allInventoryLaptops;
+  const safeHeroIndex = heroLaptops.length > 0 ? activeDealIndex % heroLaptops.length : 0;
+  const activeLaptop = heroLaptops[safeHeroIndex];
 
   // Sync accent color & entrance animation on mount
   useEffect(() => {
-    applyAccentColor(HERO_DEALS[0].hex);
+    applyAccentColor(HERO_ACCENT_PALETTE[0]);
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -231,19 +86,19 @@ export default function Storefront() {
     return () => ctx.revert();
   }, []);
 
-  // Fetch all products for Today's Deals & Product Grid below
+  // Fetch all real products from inventory
   useEffect(() => {
     let active = true;
     const loadAllProducts = async () => {
       try {
         const data = await api.get<CatalogProduct[]>('/products');
         if (active) {
-          setProducts(Array.isArray(data) && data.length > 0 ? data : FALLBACK_PRODUCTS);
+          setProducts(Array.isArray(data) ? data : []);
         }
       } catch (err) {
         console.error('Error loading storefront products:', err);
         if (active) {
-          setProducts(FALLBACK_PRODUCTS);
+          setProducts([]);
         }
       } finally {
         if (active) setLoading(false);
@@ -255,22 +110,22 @@ export default function Storefront() {
     };
   }, []);
 
-  // Auto-rotate hero deals banner
+  // Auto-rotate hero inventory laptops
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || heroLaptops.length <= 1) return;
     const timer = window.setInterval(() => {
       setActiveDealIndex((prev) => {
-        const next = (prev + 1) % HERO_DEALS.length;
-        applyAccentColor(HERO_DEALS[next].hex);
+        const next = (prev + 1) % heroLaptops.length;
+        applyAccentColor(HERO_ACCENT_PALETTE[next % HERO_ACCENT_PALETTE.length]);
         return next;
       });
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, heroLaptops.length]);
 
   const changeDeal = (index: number) => {
-    if (index === activeDealIndex) return;
-    const nextDeal = HERO_DEALS[index];
+    if (index === safeHeroIndex || heroLaptops.length === 0) return;
+    const nextHex = HERO_ACCENT_PALETTE[index % HERO_ACCENT_PALETTE.length];
 
     if (heroImgRef.current) {
       gsap.to(heroImgRef.current, {
@@ -281,7 +136,7 @@ export default function Storefront() {
         ease: 'power2.in',
         onComplete: () => {
           setActiveDealIndex(index);
-          applyAccentColor(nextDeal.hex);
+          applyAccentColor(nextHex);
           gsap.fromTo(
             heroImgRef.current,
             { scale: 1.1, x: 120, opacity: 0 },
@@ -291,27 +146,29 @@ export default function Storefront() {
       });
     } else {
       setActiveDealIndex(index);
-      applyAccentColor(nextDeal.hex);
+      applyAccentColor(nextHex);
     }
   };
 
   const handleHeroAddToCart = () => {
+    if (!activeLaptop) return;
     const item = {
-      id: activeDeal.id,
-      title: activeDeal.name,
-      price: activeDeal.price,
-      src: activeDeal.image
+      id: activeLaptop.id,
+      title: activeLaptop.title,
+      price: activeLaptop.price,
+      src: activeLaptop.src
     };
     addToCart(item);
     navigate('/related-products', { state: { addedProduct: item } });
   };
 
   const handleHeroBuyNow = () => {
+    if (!activeLaptop) return;
     const item = {
-      id: activeDeal.id,
-      title: activeDeal.name,
-      price: activeDeal.price,
-      src: activeDeal.image
+      id: activeLaptop.id,
+      title: activeLaptop.title,
+      price: activeLaptop.price,
+      src: activeLaptop.src
     };
     addToCart(item);
     navigate('/checkout');
@@ -395,7 +252,7 @@ export default function Storefront() {
         </div>
       </nav>
 
-      {/* 2. TOP DEALS HERO CAROUSEL */}
+      {/* 2. TOP DEALS HERO CAROUSEL (INVENTORY LAPTOPS ONLY) */}
       <section
         className="sf-hero-section sf-animate-in"
         onMouseEnter={() => setIsPaused(true)}
@@ -403,106 +260,137 @@ export default function Storefront() {
       >
         <div className="sf-hero-card">
           <div className="sf-hero-glow" />
-          <div className="sf-hero-bg-word font-heading">TSS DEALS</div>
+          <div className="sf-hero-bg-word font-heading">TSS LAPTOPS</div>
 
-          <button
-            type="button"
-            className="sf-carousel-arrow prev"
-            aria-label="Previous deal"
-            onClick={() =>
-              changeDeal((activeDealIndex - 1 + HERO_DEALS.length) % HERO_DEALS.length)
-            }
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          <button
-            type="button"
-            className="sf-carousel-arrow next"
-            aria-label="Next deal"
-            onClick={() => changeDeal((activeDealIndex + 1) % HERO_DEALS.length)}
-          >
-            <ChevronRight size={20} />
-          </button>
-
-          <div className="sf-hero-grid">
-            <div className="sf-hero-info">
-              <div className="sf-deal-badges">
-                <span className="sf-deal-tag">
-                  <Zap size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
-                  {activeDeal.tag}
-                </span>
-                <span className="sf-deal-discount">
-                  <Tag size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
-                  {activeDeal.discount}
-                </span>
-              </div>
-
-              <h1 className="sf-hero-title font-heading">{activeDeal.name}</h1>
-              <p className="sf-hero-subtitle">{activeDeal.subtitle}</p>
-
-              <div className="sf-hero-pricing">
-                <span className="sf-hero-price">{formatPrice(activeDeal.price)}</span>
-                <span className="sf-hero-mrp">{formatPrice(activeDeal.originalPrice)}</span>
-              </div>
-
-              <div className="sf-hero-specs">
-                {activeDeal.specs.map((spec) => (
-                  <span key={spec} className="sf-spec-chip">
-                    {spec}
-                  </span>
-                ))}
-              </div>
-
-              <div className="sf-hero-actions">
-                <AnimatedButton text={t('product.add_to_cart')} onClick={handleHeroAddToCart} />
-                <AnimatedButton
-                  text="BUY NOW"
-                  className="outline-variant"
-                  onClick={handleHeroBuyNow}
-                />
+          {loading ? (
+            <div className="sf-hero-grid" style={{ minHeight: '340px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div className="font-heading tracking-widest text-zinc-500 animate-pulse">
+                LOADING INVENTORY LAPTOPS...
               </div>
             </div>
+          ) : activeLaptop ? (
+            <>
+              {heroLaptops.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="sf-carousel-arrow prev"
+                    aria-label="Previous laptop"
+                    onClick={() =>
+                      changeDeal((safeHeroIndex - 1 + heroLaptops.length) % heroLaptops.length)
+                    }
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
 
-            <div className="sf-hero-visual">
-              <img
-                ref={heroImgRef}
-                src={activeDeal.image}
-                alt={activeDeal.name}
-                className="sf-hero-img"
-              />
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    className="sf-carousel-arrow next"
+                    aria-label="Next laptop"
+                    onClick={() => changeDeal((safeHeroIndex + 1) % heroLaptops.length)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
 
-          <div className="sf-hero-footer">
-            <div className="sf-hero-thumbs">
-              {HERO_DEALS.map((deal, idx) => (
-                <button
-                  type="button"
-                  key={deal.id}
-                  className={`sf-hero-thumb ${idx === activeDealIndex ? 'active' : ''}`}
-                  onClick={() => changeDeal(idx)}
-                >
-                  <img src={deal.image} alt={deal.name} />
-                  <span className="sf-hero-thumb-label">{deal.tag}</span>
-                </button>
-              ))}
-            </div>
+              <div className="sf-hero-grid">
+                <div className="sf-hero-info">
+                  <div className="sf-deal-badges">
+                    <span className="sf-deal-tag">
+                      <Zap size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
+                      {activeLaptop.badge || 'IN STOCK LAPTOP'}
+                    </span>
+                    {typeof activeLaptop.stock === 'number' && (
+                      <span className="sf-deal-discount">
+                        <Tag size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
+                        {activeLaptop.stock > 0 ? `${activeLaptop.stock} IN STOCK` : 'OUT OF STOCK'}
+                      </span>
+                    )}
+                  </div>
 
-            <div className="sf-hero-dots" role="tablist" aria-label="Featured deals">
-              {HERO_DEALS.map((deal, idx) => (
-                <button
-                  type="button"
-                  key={deal.id}
-                  role="tab"
-                  aria-selected={idx === activeDealIndex}
-                  aria-label={`Show ${deal.name}`}
-                  className={`sf-hero-dot ${idx === activeDealIndex ? 'active' : ''}`}
-                  onClick={() => changeDeal(idx)}
-                />
-              ))}
+                  <h1 className="sf-hero-title font-heading">{activeLaptop.title}</h1>
+                  {activeLaptop.description && (
+                    <p className="sf-hero-subtitle">{activeLaptop.description}</p>
+                  )}
+
+                  <div className="sf-hero-pricing">
+                    <span className="sf-hero-price">{formatPrice(activeLaptop.price)}</span>
+                  </div>
+
+                  {extractSpecChips(activeLaptop.specs).length > 0 && (
+                    <div className="sf-hero-specs">
+                      {extractSpecChips(activeLaptop.specs).map((spec, idx) => (
+                        <span key={`${activeLaptop.id}-spec-${idx}`} className="sf-spec-chip">
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="sf-hero-actions">
+                    <AnimatedButton text={t('product.add_to_cart')} onClick={handleHeroAddToCart} />
+                    <AnimatedButton
+                      text="BUY NOW"
+                      className="outline-variant"
+                      onClick={handleHeroBuyNow}
+                    />
+                  </div>
+                </div>
+
+                <div className="sf-hero-visual">
+                  <img
+                    ref={heroImgRef}
+                    src={activeLaptop.src}
+                    alt={activeLaptop.title}
+                    className="sf-hero-img"
+                  />
+                </div>
+              </div>
+
+              {heroLaptops.length > 1 && (
+                <div className="sf-hero-footer">
+                  <div className="sf-hero-thumbs">
+                    {heroLaptops.slice(0, 5).map((laptop, idx) => (
+                      <button
+                        type="button"
+                        key={laptop.id}
+                        className={`sf-hero-thumb ${idx === safeHeroIndex ? 'active' : ''}`}
+                        onClick={() => changeDeal(idx)}
+                      >
+                        <img src={laptop.src} alt={laptop.title} />
+                        <span className="sf-hero-thumb-label">{laptop.title}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="sf-hero-dots" role="tablist" aria-label="Inventory laptops">
+                    {heroLaptops.map((laptop, idx) => (
+                      <button
+                        type="button"
+                        key={laptop.id}
+                        role="tab"
+                        aria-selected={idx === safeHeroIndex}
+                        aria-label={`Show ${laptop.title}`}
+                        className={`sf-hero-dot ${idx === safeHeroIndex ? 'active' : ''}`}
+                        onClick={() => changeDeal(idx)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="sf-hero-grid" style={{ minHeight: '280px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', textAlign: 'center' }}>
+              <h1 className="sf-hero-title font-heading">THE TSS COMPUTER STORE</h1>
+              <p className="sf-hero-subtitle">
+                No laptops are currently listed in inventory. Browse our available categories below or check back soon.
+              </p>
+              <button type="button" className="sf-pill active" onClick={() => jumpToCategory('all')}>
+                Browse Inventory
+              </button>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -634,7 +522,8 @@ export default function Storefront() {
       </section>
 
       {/* 4. TODAY'S DEALS HORIZONTAL RAIL */}
-      <section className="sf-deals-rail-section sf-animate-in">
+      {todaysDeals.length > 0 && (
+        <section className="sf-deals-rail-section sf-animate-in">
         <div className="sf-section-header">
           <h2 className="sf-section-heading font-heading">
             Today&apos;s Deals
@@ -700,7 +589,8 @@ export default function Storefront() {
             </div>
           ))}
         </div>
-      </section>
+        </section>
+      )}
 
       {/* 5. SIGNATURE TSS SCROLLING MARQUEE */}
       <div className="marquee-container">

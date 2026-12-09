@@ -272,6 +272,7 @@
   max-width: 540px;
   max-height: 360px;
   object-fit: contain;
+  border-radius: 12px;
   will-change: transform, opacity;
   filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.25));
 }
@@ -365,6 +366,10 @@
   letter-spacing: 1px;
   color: var(--text-main);
   text-transform: uppercase;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sf-hero-dots {
