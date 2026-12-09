@@ -112,7 +112,7 @@ export default function Layout() {
         <StaggeredMenu
           position="right"
           isFixed={true}
-          hideControls={isHomePage && !introFinished}
+          hideControls={false}
           onSearchClick={() => setIsSearchOpen(true)}
           onLogoClick={() => {
             sessionStorage.setItem('tss_intro_shown', 'true');
@@ -128,6 +128,7 @@ export default function Layout() {
             { label: t('nav.led_tv'), ariaLabel: 'Shop TVs & Monitors', link: '/led-tv' },
             { label: t('nav.accessories'), ariaLabel: 'Shop accessories', link: '/accessories' },
             { label: t('nav.refurbished'), ariaLabel: 'Shop refurbished items', link: '/refurbished' },
+            { label: t('nav.services'), ariaLabel: 'Explore IT & repair services', link: '/services' },
             { label: t('nav.cart'), ariaLabel: 'View cart', link: '/checkout' },
             { label: t('nav.account'), ariaLabel: 'Manage account', link: '/account' },
           ]}
@@ -198,6 +199,7 @@ export default function Layout() {
               <li><NavLink to="/printers">{t('nav.printers')}</NavLink></li>
               <li><NavLink to="/led-tv">{t('nav.led_tv')}</NavLink></li>
               <li><NavLink to="/refurbished">{t('nav.refurbished')}</NavLink></li>
+              <li><NavLink to="/services">{t('nav.services')}</NavLink></li>
             </ul>
           </div>
           <div>
@@ -238,6 +240,7 @@ export default function Layout() {
                 <option value="Printer">Printer Inquiry (प्रिंटर)</option>
                 <option value="Accessories">Accessories Inquiry (एक्सेसरीज)</option>
                 <option value="Refurbished Category">Refurbished Category (रिफर्बिश्ड श्रेणी)</option>
+                <option value="Services">Services & Repair (सेवाएं और रिपेयर)</option>
                 <option value="Sales & AMC Plan">Sales & AMC Plan (सेल और एएमसी)</option>
               </select>
               <FloatingInput label="Message / Requirement *" required isTextArea rows={3} value={footerForm.message} onChange={(e) => setFooterForm({ ...footerForm, message: e.target.value })} />

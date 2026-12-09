@@ -88,8 +88,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     return () => window.removeEventListener('introComplete', handleIntroComplete);
   }, []);
 
-  const isScrollEntryPage = location.pathname === '/' && !introFinished;
-  const shouldHideControls = hideControls || isScrollEntryPage;
+  const shouldHideControls = hideControls;
 
   const openTlRef = useRef<gsap.core.Timeline | null>(null);
   const closeTweenRef = useRef<gsap.core.Tween | null>(null);

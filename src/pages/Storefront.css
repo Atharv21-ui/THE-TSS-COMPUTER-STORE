@@ -1,0 +1,742 @@
+/* Amazon-style Storefront styled strictly with TSS theme, colors & animations */
+
+.storefront-container {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  padding-top: 84px;
+  overflow-x: clip;
+  z-index: 2;
+}
+
+/* 1. Amazon-style Category Quick Strip */
+.sf-subnav {
+  position: relative;
+  z-index: 10;
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  padding: 10px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sf-subnav-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sf-subnav-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.sf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-main);
+  background: transparent;
+  border: 1px solid var(--card-border);
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sf-pill:hover,
+.sf-pill.active {
+  background: var(--accent-color);
+  color: var(--bg-dark);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 16px rgba(var(--accent-color-rgb, 255, 0, 0), 0.3);
+  transform: translateY(-1px);
+}
+
+.sf-pickup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-color);
+  border: 1px solid rgba(var(--accent-color-rgb, 255, 0, 0), 0.35);
+  background: rgba(var(--accent-color-rgb, 255, 0, 0), 0.06);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sf-pickup-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-color);
+}
+
+/* 2. Top Deals Hero Banner (Amazon-style Spotlight Carousel) */
+.sf-hero-section {
+  position: relative;
+  padding: 36px 60px 28px;
+  overflow: hidden;
+}
+
+.sf-hero-card {
+  position: relative;
+  border-radius: 18px;
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--card-border);
+  padding: 44px 72px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), 0 0 32px rgba(var(--accent-color-rgb, 0, 204, 255), 0.12);
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.dark .sf-hero-card {
+  background: rgba(16, 16, 22, 0.8);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(var(--accent-color-rgb, 0, 204, 255), 0.14);
+}
+
+.sf-hero-glow {
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 55%;
+  height: 160%;
+  background: radial-gradient(circle, rgba(var(--accent-color-rgb, 0, 204, 255), 0.18) 0%, transparent 65%);
+  pointer-events: none;
+  transition: background 0.6s ease;
+  z-index: 0;
+}
+
+.sf-hero-bg-word {
+  position: absolute;
+  bottom: -18px;
+  left: 32px;
+  font-size: clamp(4rem, 11vw, 9.5rem);
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(128, 128, 128, 0.08);
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.sf-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 40px;
+  min-height: 390px;
+}
+
+.sf-hero-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sf-deal-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sf-deal-tag {
+  background: var(--accent-color);
+  color: var(--bg-dark);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: background-color 0.5s ease;
+}
+
+.sf-deal-discount {
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  background: rgba(var(--accent-color-rgb, 0, 204, 255), 0.08);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.sf-hero-title {
+  font-size: clamp(1.7rem, 3.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+.sf-hero-subtitle {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 520px;
+}
+
+.sf-hero-pricing {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sf-hero-price {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  font-weight: 800;
+  color: var(--accent-color);
+  transition: color 0.5s ease;
+}
+
+.sf-hero-mrp {
+  font-size: 15px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.sf-hero-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sf-spec-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+}
+
+.sf-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.sf-hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 380px;
+}
+
+.sf-hero-img {
+  width: 100%;
+  max-width: 540px;
+  max-height: 360px;
+  object-fit: contain;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.25));
+}
+
+.dark .sf-hero-img {
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.7));
+}
+
+/* Carousel Controls */
+.sf-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  transition: all 0.3s ease;
+}
+
+.sf-carousel-arrow:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 0 18px rgba(var(--accent-color-rgb, 0, 204, 255), 0.3);
+}
+
+.sf-carousel-arrow.prev {
+  left: 14px;
+}
+
+.sf-carousel-arrow.next {
+  right: 14px;
+}
+
+.sf-hero-footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--card-border);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sf-hero-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sf-hero-thumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sf-hero-thumb:hover,
+.sf-hero-thumb.active {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 14px rgba(var(--accent-color-rgb, 0, 204, 255), 0.25);
+  transform: translateY(-2px);
+}
+
+.sf-hero-thumb img {
+  width: 40px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.sf-hero-thumb-label {
+  font-family: var(--font-heading);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+.sf-hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf-hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--card-border);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sf-hero-dot.active {
+  width: 28px;
+  background: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-color);
+}
+
+/* 3. Amazon-style 4-Column Deal & Category Bento Row */
+.sf-bento-row {
+  padding: 12px 60px 44px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.sf-amazon-box {
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.dark .sf-amazon-box {
+  background: rgba(16, 16, 22, 0.78);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.sf-amazon-box:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 24px rgba(var(--accent-color-rgb, 0, 204, 255), 0.14);
+}
+
+.sf-amazon-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-main);
+}
+
+.sf-quad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sf-quad-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--text-main);
+  transition: transform 0.25s ease;
+}
+
+.sf-quad-item:hover {
+  transform: scale(1.03);
+}
+
+.sf-quad-img-wrap {
+  width: 100%;
+  height: 92px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-main);
+  border: 1px solid var(--card-border);
+}
+
+.sf-quad-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.sf-quad-item:hover .sf-quad-img-wrap img {
+  transform: scale(1.08);
+}
+
+.sf-quad-caption {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-single-tile {
+  display: block;
+  width: 100%;
+  height: 214px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  position: relative;
+}
+
+.sf-single-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.sf-amazon-box:hover .sf-single-tile img {
+  transform: scale(1.06);
+}
+
+.sf-box-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-color);
+  text-decoration: none;
+  transition: gap 0.25s ease;
+}
+
+.sf-box-link:hover {
+  gap: 10px;
+}
+
+/* 4. Today's Deals Horizontal Rail */
+.sf-deals-rail-section {
+  padding: 20px 60px 60px;
+}
+
+.sf-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.sf-section-heading {
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--text-main);
+}
+
+.sf-section-heading::before {
+  content: '';
+  display: inline-block;
+  width: 40px;
+  height: 4px;
+  background-color: var(--accent-color);
+  transition: background-color 0.5s ease;
+}
+
+.sf-rail-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sf-rail-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.sf-rail-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  transform: scale(1.06);
+}
+
+.sf-deals-rail {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+}
+
+.sf-deal-card {
+  flex: 0 0 275px;
+  background: var(--card-bg-transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.35s ease;
+}
+
+.dark .sf-deal-card {
+  background: rgba(14, 14, 20, 0.85);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.sf-deal-card:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12), 0 0 18px rgba(var(--accent-color-rgb, 0, 204, 255), 0.18);
+}
+
+.sf-deal-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  background: var(--bg-main);
+}
+
+.sf-deal-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.sf-deal-card:hover .sf-deal-img-wrap img {
+  transform: scale(1.06);
+}
+
+.sf-deal-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.sf-deal-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sf-deal-card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sf-deal-card-price {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent-color);
+}
+
+.sf-deal-card-btn {
+  margin-top: auto;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--accent-color);
+  color: var(--bg-dark);
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.sf-deal-card-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* 5. Main Products Catalog Section */
+.sf-catalog-section {
+  padding: 70px 60px 60px;
+  position: relative;
+  z-index: 2;
+}
+
+.sf-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1200px) {
+  .sf-bento-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .sf-subnav,
+  .sf-hero-section,
+  .sf-bento-row,
+  .sf-deals-rail-section,
+  .sf-catalog-section {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .sf-hero-card {
+    padding: 28px 56px;
+  }
+
+  .sf-hero-grid {
+    grid-template-columns: 1fr;
+    text-align: left;
+    gap: 24px;
+  }
+
+  .sf-hero-visual {
+    height: 260px;
+    order: -1;
+  }
+
+  .sf-pickup-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .sf-bento-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sf-carousel-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sf-hero-thumb-label {
+    display: none;
+  }
+}

@@ -30,6 +30,10 @@ const seoData: Record<string, { title: string; description: string }> = {
     title: 'Certified Refurbished Hardware & Laptops | TSS',
     description: 'Buy premium certified refurbished laptops, desktops, and enterprise hardware with warranty at THE TSS COMPUTER STORE, Jhansi.'
   },
+  '/services': {
+    title: 'IT Repair, Custom PC Builds & AMC Services | THE TSS COMPUTER STORE',
+    description: 'Certified laptop & desktop repair, custom PC assembly, OS & data recovery, printer servicing, and Annual Maintenance Contracts (AMC) in Jhansi.'
+  },
   '/contact': {
     title: 'Store Location & Support Helpline | TSS Computer Jhansi',
     description: 'Locate THE TSS COMPUTER STORE at Shivpuri Road, Jhansi. Get contact numbers, opening hours, and direct directions.'

@@ -1,12 +1,14 @@
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
-import Home from './pages/Home';
+// Home is kept in src/pages/Home.tsx but unlinked from the main route
+import Storefront from './pages/Storefront';
 import Laptops from './pages/Laptops';
 import Desktops from './pages/Desktops';
 import Printers from './pages/Printers';
 import LedTv from './pages/LedTv';
 import Accessories from './pages/Accessories';
 import RefurbishedItems from './pages/RefurbishedItems';
+import Services from './pages/Services';
 import Contact from './pages/Contact';
 import Warranty from './pages/Warranty';
 import Downloads from './pages/Downloads';
@@ -27,13 +29,14 @@ function App() {
         <CartProvider>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route index element={<Storefront />} />
           <Route path="laptops" element={<Laptops />} />
           <Route path="desktops" element={<Desktops />} />
           <Route path="printers" element={<Printers />} />
           <Route path="led-tv" element={<LedTv />} />
           <Route path="accessories" element={<Accessories />} />
           <Route path="refurbished" element={<RefurbishedItems />} />
+          <Route path="services" element={<Services />} />
           <Route path="related-products" element={<RelatedProducts />} />
           <Route path="contact" element={<Contact />} />
           <Route path="warranty" element={<Warranty />} />
