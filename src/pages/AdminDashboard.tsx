@@ -1413,7 +1413,72 @@ export default function AdminDashboard() {
 
         {/* Tab: Products List */}
         {activeTab === 'products' && (
-          <div className="relative bg-zinc-950/30 border border-zinc-900 rounded-3xl backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden">
+          <div className="space-y-4">
+            {/* Search & Category Filter Bar */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-zinc-950/60 border border-zinc-900 p-4 rounded-2xl">
+              <div className="relative sm:col-span-2">
+                <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  placeholder="Search products by name, badge, or category..."
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#00ccff]"
+                />
+              </div>
+              <select
+                value={productCategoryFilter}
+                onChange={(e) => setProductCategoryFilter(e.target.value)}
+                className="bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-[#00ccff] uppercase font-heading"
+              >
+                <option value="all">ALL CATEGORIES ({products.length})</option>
+                <option value="laptops">LAPTOPS</option>
+                <option value="desktops">DESKTOPS</option>
+                <option value="printers">PRINTERS</option>
+                <option value="led-tv">LED TV</option>
+                <option value="accessories">ACCESSORIES</option>
+                <option value="refurbished">REFURBISHED</option>
+                <option value="services">SERVICES</option>
+              </select>
+            </div>
+
+            {/* Mobile 2-Column Visual Product Grid */}
+            <div className="grid grid-cols-2 gap-3 md:hidden">
+              {filteredAdminProducts.length === 0 ? (
+                <div className="col-span-2 p-10 text-center text-zinc-500 font-heading text-xs">
+                  No matching products found.
+                </div>
+              ) : (
+                filteredAdminProducts.map((p) => (
+                  <div key={p._id} className="bg-zinc-950/70 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col">
+                    <img src={p.src} alt={p.title} className="w-full h-28 object-cover" />
+                    <div className="p-3 flex flex-col gap-1.5 flex-1">
+                      <span className="text-[9px] font-heading text-zinc-500 uppercase">{p.category}</span>
+                      <div className="text-xs font-bold text-white line-clamp-2">{p.title}</div>
+                      <div className="text-xs font-mono font-bold text-[#00ccff]">{formatPrice(p.price)}</div>
+                      <div className="text-[10px] text-zinc-400">{p.stock === 0 ? 'Depleted' : `${p.stock} in stock`}</div>
+                      <div className="grid grid-cols-2 gap-1.5 mt-auto pt-2">
+                        <button
+                          onClick={() => handleEditInit(p)}
+                          className="py-1.5 text-[10px] font-heading font-bold bg-[#00ccff]/15 text-[#00ccff] border border-[#00ccff]/30 rounded-lg"
+                        >
+                          EDIT
+                        </button>
+                        <button
+                          onClick={() => handleDelete(p._id)}
+                          className="py-1.5 text-[10px] font-heading font-bold bg-red-500/10 text-red-400 border border-red-500/30 rounded-lg"
+                        >
+                          DEL
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block relative bg-zinc-950/30 border border-zinc-900 rounded-3xl backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#00ccff]/40 to-transparent" />
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -1427,14 +1492,14 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-900/50 text-sm">
-                  {products.length === 0 ? (
+                  {filteredAdminProducts.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="p-12 text-center text-zinc-500 font-heading tracking-widest text-xs uppercase">
-                        No products available in database.
+                        No matching products found.
                       </td>
                     </tr>
                   ) : (
-                    products.map((p) => (
+                    filteredAdminProducts.map((p) => (
                       <tr key={p._id} className="hover:bg-white/[0.015] transition-colors group">
                         <td className="p-5">
                           <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900">
@@ -1484,6 +1549,7 @@ export default function AdminDashboard() {
                   )}
                 </tbody>
               </table>
+            </div>
             </div>
           </div>
         )}

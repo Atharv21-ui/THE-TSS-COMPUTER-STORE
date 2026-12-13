@@ -729,26 +729,26 @@
 
 @media (max-width: 960px) {
   .sf-subnav,
-  .sf-hero-section,
   .sf-bento-row,
   .sf-deals-rail-section,
   .sf-catalog-section {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 18px;
+    padding-right: 18px;
   }
 
   .sf-hero-card {
-    padding: 28px 56px;
+    padding: 24px 48px;
   }
 
   .sf-hero-grid {
     grid-template-columns: 1fr;
     text-align: left;
-    gap: 24px;
+    gap: 20px;
+    min-height: 0;
   }
 
   .sf-hero-visual {
-    height: 260px;
+    height: 220px;
     order: -1;
   }
 
@@ -757,17 +757,185 @@
   }
 }
 
-@media (max-width: 600px) {
-  .sf-bento-row {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  .storefront-container {
+    padding-top: 104px;
+  }
+
+  .sf-subnav {
+    padding: 10px 12px;
+  }
+
+  /* Clean 3-column mobile category pill grid */
+  .sf-subnav-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .sf-pill {
+    justify-content: center;
+    text-align: center;
+    padding: 7px 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sf-hero-section {
+    padding: 0 0 56px;
+  }
+
+  .sf-hero-card {
+    padding: 18px 14px 20px;
+  }
+
+  .sf-hero-visual {
+    height: 190px;
+  }
+
+  .sf-hero-img {
+    max-height: 185px;
+  }
+
+  .sf-hero-title {
+    font-size: 1.2rem;
+  }
+
+  .sf-hero-subtitle {
+    font-size: 12.5px;
+  }
+
+  .sf-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .sf-hero-actions .animated-btn {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 11px;
   }
 
   .sf-carousel-arrow {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
+    top: 110px;
+  }
+
+  .sf-carousel-arrow.prev {
+    left: 6px;
+  }
+
+  .sf-carousel-arrow.next {
+    right: 6px;
   }
 
   .sf-hero-thumb-label {
     display: none;
+  }
+
+  /* Amazon-style 2x2 mobile grid for deal/category boxes */
+  .sf-bento-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: -36px;
+    padding: 0 12px 28px;
+  }
+
+  .sf-amazon-box {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  .sf-amazon-box-title {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+
+  .sf-quad-grid {
+    gap: 6px;
+  }
+
+  .sf-quad-img-wrap {
+    height: 62px;
+    border-radius: 6px;
+  }
+
+  .sf-quad-caption {
+    font-size: 9.5px;
+  }
+
+  .sf-single-tile {
+    height: 144px;
+    border-radius: 8px;
+  }
+
+  .sf-box-link {
+    font-size: 8.5px;
+    letter-spacing: 0.6px;
+  }
+
+  /* 2-column mobile grid for Today's Deals */
+  .sf-deals-rail-section {
+    padding: 12px 12px 36px;
+  }
+
+  .sf-rail-controls {
+    display: none;
+  }
+
+  .sf-deals-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .sf-deal-card {
+    flex: none;
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .sf-deal-img-wrap {
+    height: 130px;
+  }
+
+  .sf-deal-card-body {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .sf-deal-card-title {
+    font-size: 11px;
+  }
+
+  .sf-deal-card-price {
+    font-size: 13px;
+  }
+
+  .sf-deal-card-btn {
+    padding: 7px 8px;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
+
+  /* 3-column mobile grid for Explore filter tabs */
+  .sf-catalog-section {
+    padding: 36px 12px 48px;
+  }
+
+  .sf-category-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 16px;
   }
 }

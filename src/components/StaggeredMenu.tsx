@@ -437,185 +437,114 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         })()}
       </div>
       <header className="staggered-menu-header" aria-label="Main navigation header">
-        <Link 
-          to="/" 
-          className="sm-logo" 
-          aria-label="Logo" 
-          onClick={(e) => { 
-            sessionStorage.setItem('tss_intro_shown', 'true');
-            window.dispatchEvent(new Event('introComplete'));
-            if (onLogoClick) { 
-              onLogoClick(); 
-            } 
-            window.scrollTo(0, 0);
-            closeMenu(); 
-          }} 
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--card-text)' }}
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--accent-color, #00ccff)' }}>
-            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
-            <line x1="12" y1="22" x2="12" y2="12"></line>
-            <line x1="22" y1="8.5" x2="12" y2="12"></line>
-            <line x1="2" y1="8.5" x2="12" y2="12"></line>
-          </svg>
-          <span className="font-heading" style={{ fontSize: '18px', fontWeight: '800', letterSpacing: '2px' }}>TSS</span>
-        </Link>
-
-        {!shouldHideControls && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          {/* Search Icon */}
-          <button 
-            className="sm-search-btn"
-            onClick={onSearchClick}
-            aria-label="Search"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--card-bg-transparent)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid var(--card-border)',
-              borderRadius: '50%',
-              width: '36px',
-              height: '36px',
-              color: 'var(--card-text)',
-              cursor: 'pointer',
-              transition: 'all 0.3s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--accent-color, #00ccff)';
-              e.currentTarget.style.transform = 'scale(1.05)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--card-text)';
-              e.currentTarget.style.transform = 'scale(1)';
-            }}
+        <div className="sm-header-top-row">
+          <Link 
+            to="/" 
+            className="sm-logo" 
+            aria-label="Technical Server Shop Home" 
+            onClick={() => { 
+              sessionStorage.setItem('tss_intro_shown', 'true');
+              window.dispatchEvent(new Event('introComplete'));
+              if (onLogoClick) { 
+                onLogoClick(); 
+              } 
+              window.scrollTo(0, 0);
+              closeMenu(); 
+            }} 
+            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--card-text)' }}
           >
-            <Search size={18} />
-          </button>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--accent-color, #00ccff)', flexShrink: 0 }}>
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+              <line x1="12" y1="22" x2="12" y2="12"></line>
+              <line x1="22" y1="8.5" x2="12" y2="12"></line>
+              <line x1="2" y1="8.5" x2="12" y2="12"></line>
+            </svg>
+            <span className="font-heading sm-brand-name">TECHNICAL SERVER SHOP</span>
+          </Link>
 
-          {/* Theme Switcher */}
-          <button 
-            className="sm-search-btn"
-            onClick={toggleTheme}
-            aria-label="Toggle dark mode"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--card-bg-transparent)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid var(--card-border)',
-              borderRadius: '50%',
-              width: '36px',
-              height: '36px',
-              color: 'var(--card-text)',
-              cursor: 'pointer',
-              transition: 'all 0.3s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--accent-color, #00ccff)';
-              e.currentTarget.style.transform = 'scale(1.05)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--card-text)';
-              e.currentTarget.style.transform = 'scale(1)';
-            }}
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          {!shouldHideControls && (
+            <div className="sm-controls-group">
+              {/* Desktop Search Bar Pill */}
+              <button 
+                type="button"
+                className="sm-search-pill sm-search-desktop"
+                onClick={onSearchClick}
+                aria-label="Search products"
+              >
+                <Search size={15} />
+                <span>Search</span>
+              </button>
 
-          {/* Language Switcher */}
-          <div 
-            className="lang-switcher-pill"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              background: 'var(--card-bg-transparent)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid var(--card-border)',
-              borderRadius: '24px',
-              padding: '3px 4px',
-              gap: '4px',
-              fontSize: '11px',
-              fontFamily: 'var(--font-heading, sans-serif)',
-              fontWeight: '700',
-              letterSpacing: '1px'
-            }}
-          >
-            <button
-              onClick={() => setLanguage('en')}
-              style={{
-                padding: '4px 10px',
-                borderRadius: '16px',
-                border: 'none',
-                cursor: 'pointer',
-                background: language === 'en' ? 'var(--accent-color, #00ccff)' : 'transparent',
-                color: language === 'en' ? 'var(--bg-main)' : 'var(--card-text-muted)',
-                transition: 'all 0.3s ease',
-                fontWeight: '800'
-              }}
-              aria-label="Switch language to English"
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setLanguage('hi')}
-              style={{
-                padding: '4px 10px',
-                borderRadius: '16px',
-                border: 'none',
-                cursor: 'pointer',
-                background: language === 'hi' ? 'var(--accent-color, #00ccff)' : 'transparent',
-                color: language === 'hi' ? 'var(--bg-main)' : 'var(--card-text-muted)',
-                transition: 'all 0.3s ease',
-                fontWeight: '800'
-              }}
-              aria-label="हिन्दी भाषा चुनें"
-            >
-              हिन्दी
-            </button>
-          </div>
+              {/* Theme Switcher */}
+              <button 
+                type="button"
+                className="sm-icon-circle-btn"
+                onClick={toggleTheme}
+                aria-label="Toggle dark mode"
+              >
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
 
-          {/* Menu Toggle Button (Menu + grouped close together) */}
-          <button
-            ref={toggleBtnRef}
-            className="sm-toggle"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="staggered-menu-panel"
-            onClick={toggleMenu}
-            type="button"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '8px 16px',
-              background: 'var(--card-bg-transparent)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid var(--card-border)',
-              borderRadius: '24px',
-              color: 'var(--card-text)',
-              fontSize: '13px',
-              fontWeight: '700'
-            }}
-          >
-            <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
-              <span ref={textInnerRef} className="sm-toggle-textInner">
-                {textLines.map((l, i) => (
-                  <span className="sm-toggle-line" key={i}>
-                    {l}
+              {/* Language Switcher */}
+              <div className="lang-switcher-pill">
+                <button
+                  type="button"
+                  onClick={() => setLanguage('en')}
+                  className={`sm-lang-btn ${language === 'en' ? 'active' : ''}`}
+                  aria-label="Switch language to English"
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('hi')}
+                  className={`sm-lang-btn ${language === 'hi' ? 'active' : ''}`}
+                  aria-label="हिन्दी भाषा चुनें"
+                >
+                  हिन्दी
+                </button>
+              </div>
+
+              {/* Menu Toggle Button */}
+              <button
+                ref={toggleBtnRef}
+                className="sm-toggle"
+                aria-label={open ? 'Close menu' : 'Open menu'}
+                aria-expanded={open}
+                aria-controls="staggered-menu-panel"
+                onClick={toggleMenu}
+                type="button"
+              >
+                <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
+                  <span ref={textInnerRef} className="sm-toggle-textInner">
+                    {textLines.map((l, i) => (
+                      <span className="sm-toggle-line" key={i}>
+                        {l}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-            </span>
-            <span ref={iconRef} className="sm-icon" aria-hidden="true" style={{ marginLeft: '2px' }}>
-              <span ref={plusHRef} className="sm-icon-line" />
-              <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
-            </span>
-          </button>
+                </span>
+                <span ref={iconRef} className="sm-icon" aria-hidden="true" style={{ marginLeft: '2px' }}>
+                  <span ref={plusHRef} className="sm-icon-line" />
+                  <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
+                </span>
+              </button>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Mobile Full-Width Amazon-Style Search Bar Row */}
+        {!shouldHideControls && (
+          <button
+            type="button"
+            className="sm-search-pill sm-search-mobile"
+            onClick={onSearchClick}
+            aria-label="Search Technical Server Shop"
+          >
+            <Search size={15} />
+            <span>Search laptops, desktops, deals...</span>
+          </button>
+        )}
       </header>
 
       <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open}>

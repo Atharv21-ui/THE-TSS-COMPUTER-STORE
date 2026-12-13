@@ -308,8 +308,8 @@ body.tss-admin-edit-mode [data-hero-deal-id]:hover {
 
 .tss-director-pill {
   position: fixed;
-  bottom: 64px;
-  left: 18px;
+  bottom: 76px;
+  left: 14px;
   z-index: 9990;
   background: rgba(14, 14, 20, 0.94);
   backdrop-filter: blur(14px);
