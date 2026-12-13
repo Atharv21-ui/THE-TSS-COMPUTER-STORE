@@ -90,7 +90,7 @@ const DEFAULT_SERVICES: ServiceItem[] = [
       { label: 'Printers', value: 'HP, Canon, Epson, Brother Servicing' },
       { label: 'Networking', value: 'LAN, Wi-Fi Mesh & Server Rack Setup' },
       { label: 'Visit Mode', value: 'Onsite Jhansi & In-Store' },
-      { label: 'Support', value: '+91 73176-05285' }
+      { label: 'Support', value: '+91 97955-35285' }
     ]
   }
 ];

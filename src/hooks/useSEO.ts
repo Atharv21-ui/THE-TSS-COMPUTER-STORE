@@ -34,6 +34,10 @@ const seoData: Record<string, { title: string; description: string }> = {
     title: 'IT Repair, Custom PC Builds & AMC Services | THE TSS COMPUTER STORE',
     description: 'Certified laptop & desktop repair, custom PC assembly, OS & data recovery, printer servicing, and Annual Maintenance Contracts (AMC) in Jhansi.'
   },
+  '/about': {
+    title: 'About Technical Server Systems (Est. 2012) | THE TSS COMPUTER STORE',
+    description: 'Technical Server Systems is a locally incorporated company established in 2012 (UP Reg: UPSA37711951, GSTIN: 09BVKPD5673C1ZJ) offering computing services, products, and IT solutions.'
+  },
   '/contact': {
     title: 'Store Location & Support Helpline | TSS Computer Jhansi',
     description: 'Locate THE TSS COMPUTER STORE at Shivpuri Road, Jhansi. Get contact numbers, opening hours, and direct directions.'

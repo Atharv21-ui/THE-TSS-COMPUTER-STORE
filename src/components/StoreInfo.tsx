@@ -47,8 +47,8 @@ export default function StoreInfo() {
       </div>
       
       {/* Premium Store Card */}
-      <div className="store-card-premium">
-        <div className="store-card-content">
+      <div className="store-card-premium" style={{ maxWidth: '760px', margin: '0 auto' }}>
+        <div className="store-card-content" style={{ gridTemplateColumns: '1fr' }}>
           <div className="store-info-col">
             <div className="store-badge">
               <MapPin size={16} /> AUTHORIZED DEALER
@@ -72,7 +72,7 @@ export default function StoreInfo() {
                 <tr>
                   <td style={{ padding: '4px 0' }}>📞 <strong>Helpline:</strong></td>
                   <td style={{ padding: '4px 0', textAlign: 'right' }}>
-                    <a href="tel:+917317605285" style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>73176-05285</a>
+                    <a href="tel:+919795535285" style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>97955-35285</a>
                     {' | '}
                     <strong>Sales:</strong> <a href="tel:+919454184285" style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>94541-84285</a>
                   </td>
@@ -98,24 +98,9 @@ export default function StoreInfo() {
             </div>
 
             <div className="store-actions">
-               <a href="https://maps.google.com/?cid=7893175865239905398" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-                 <AnimatedButton text="GET DIRECTIONS" className="outline-variant" />
+               <a href="https://wa.me/919795535285" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+                 <AnimatedButton text="WHATSAPP SUPPORT" className="outline-variant" />
                </a>
-            </div>
-          </div>
-          
-          <div className="store-map-col">
-            <div className="map-glass-frame">
-              <iframe 
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3602.827552554203!2d78.52755657597143!3d25.456167777543884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39777104ef62de9f%3A0x6d89310c6787a476!2sTHE%20TSS%20COMPUTER%20STORE!5e0!3m2!1sen!2sin!4v1701234567890!5m2!1sen!2sin" 
-                width="100%" 
-                height="100%" 
-                style={{ border: 0, filter: 'grayscale(1) invert(0.9) contrast(1.2)' }} 
-                allowFullScreen={true} 
-                loading="lazy" 
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Store Location"
-              ></iframe>
             </div>
           </div>
         </div>

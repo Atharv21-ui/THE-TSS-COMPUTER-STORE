@@ -4,6 +4,7 @@ export const translations: Record<Language, Record<string, string>> = {
   en: {
     // Navigation
     'nav.home': 'Home',
+    'nav.about': 'About',
     'nav.laptops': 'Laptops',
     'nav.desktops': 'Desktops',
     'nav.printers': 'Printers',
@@ -59,6 +60,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'page.accessories.title': 'ACCESSORIES',
     'page.refurbished.title': 'REFURBISHED CATEGORY',
     'page.services.title': 'SERVICES',
+    'page.about.title': 'ABOUT US',
     'page.warranty.title': 'STORE POLICIES & WARRANTY',
     'page.downloads.title': 'DOWNLOADS & DRIVERS',
     'page.contact.title': 'CONTACT SUPPORT',
@@ -115,6 +117,7 @@ export const translations: Record<Language, Record<string, string>> = {
   hi: {
     // Navigation
     'nav.home': 'होम',
+    'nav.about': 'हमारे बारे में',
     'nav.laptops': 'लैपटॉप',
     'nav.desktops': 'डेस्कटॉप',
     'nav.printers': 'प्रिंटर',
@@ -170,6 +173,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'page.accessories.title': 'एक्सेसरीज',
     'page.refurbished.title': 'रिफर्बिश्ड श्रेणी',
     'page.services.title': 'सेवाएं',
+    'page.about.title': 'हमारे बारे में',
     'page.warranty.title': 'स्टोर नीतियां और वारंटी',
     'page.downloads.title': 'डाउनलोड और ड्राइवर्स',
     'page.contact.title': 'सहायता संपर्क',

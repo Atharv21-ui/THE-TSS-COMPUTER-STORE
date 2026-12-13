@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import FloatingInput from '../components/FloatingInput';
 import { useLanguage } from '../context/LanguageContext';
+import { downloadInvoiceDOCX, downloadInvoicePDF } from '../lib/invoiceGenerator';
 import { auth, db } from '../config/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot } from 'firebase/firestore';
@@ -153,7 +154,7 @@ export default function AdminDashboard() {
               const unsubProducts = onSnapshot(collection(db, 'products'), (snapshot) => {
                 const liveProducts: Product[] = [];
                 snapshot.forEach(doc => {
-                  liveProducts.push({ _id: doc.id, ...doc.data() } as Product);
+                  liveProducts.push({ ...doc.data(), _id: doc.id } as Product);
                 });
                 setProducts(liveProducts);
               });
@@ -340,45 +341,58 @@ export default function AdminDashboard() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const filteredSpecs = specs.filter(s => s.label.trim() && s.value.trim());
-    
+    const formattedPrice = price.startsWith('₹') ? price : `₹${price}`;
+    const parsedStock = parseInt(stock, 10) || 0;
+    const normalizedCategory = (category || 'laptops').toLowerCase();
+
+    if (!imageFile && !src) {
+      alert('Please provide an image URL or upload an image file');
+      return;
+    }
+
     try {
       setUploadingImage(true);
-      const formData = new FormData();
-      
-      formData.append('title', title);
-      formData.append('price', price.startsWith('₹') ? price : `₹${price}`);
-      formData.append('category', category);
-      formData.append('stock', String(parseInt(stock) || 0));
-      
-      if (badge) formData.append('badge', badge);
-      if (description) formData.append('description', description);
-      formData.append('specs', JSON.stringify(filteredSpecs));
+      let payload: FormData | Record<string, any>;
 
       if (imageFile) {
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('price', formattedPrice);
+        formData.append('category', normalizedCategory);
+        formData.append('stock', String(parsedStock));
+        formData.append('badge', badge);
+        formData.append('description', description);
+        formData.append('specs', JSON.stringify(filteredSpecs));
         formData.append('image', imageFile);
-      } else if (src) {
-        formData.append('src', src);
+        payload = formData;
       } else {
-        alert('Please provide an image URL or upload an image file');
-        setUploadingImage(false);
-        return;
+        payload = {
+          title,
+          price: formattedPrice,
+          category: normalizedCategory,
+          stock: parsedStock,
+          badge,
+          description,
+          src,
+          specs: filteredSpecs,
+        };
       }
 
       if (editingId) {
-        await api.put(`/products/${editingId}`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const updated: any = await api.put(`/products/${encodeURIComponent(editingId)}`, payload);
+        if (updated && (updated._id || updated.id)) {
+          const updatedId = updated._id || updated.id;
+          setProducts(prev => prev.map(p => (p._id === updatedId ? { ...p, ...updated, _id: updatedId } : p)));
+        }
         alert('Product updated successfully!');
       } else {
-        await api.post('/products', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        await api.post('/products', payload);
         alert('Product added successfully!');
       }
       
       resetForm();
       setActiveTab('products');
-      fetchProducts();
+      await fetchProducts();
     } catch (err: any) {
       alert(err.message || 'Error saving product');
     } finally {
@@ -387,16 +401,16 @@ export default function AdminDashboard() {
   };
 
   const handleEditInit = (product: Product) => {
-    setEditingId(product._id);
-    setTitle(product.title);
-    setPrice(product.price.replace(/[\$₹,]/g, ''));
-    setSrc(product.src);
+    setEditingId(product._id || (product as any).id);
+    setTitle(product.title || '');
+    setPrice(String(product.price || '').replace(/[\$₹,]/g, ''));
+    setSrc(product.src || '');
     setImageFile(null);
     setBadge(product.badge || '');
     setDescription(product.description || '');
-    setCategory(product.category);
-    setStock(String(product.stock));
-    setSpecs(product.specs.length ? [...product.specs] : [{ label: '', value: '' }]);
+    setCategory((product.category || 'laptops').toLowerCase());
+    setStock(String(product.stock ?? 0));
+    setSpecs(Array.isArray(product.specs) && product.specs.length ? [...product.specs] : [{ label: '', value: '' }]);
     setActiveTab('add');
   };
 
@@ -999,6 +1013,20 @@ export default function AdminDashboard() {
                                 >
                                   <Eye className="w-4 h-4" />
                                 </button>
+                                <button
+                                  onClick={() => downloadInvoicePDF(o)}
+                                  className="px-2.5 py-1.5 border border-zinc-800 hover:border-[#00ccff] text-[10px] font-heading font-bold text-zinc-300 hover:text-[#00ccff] rounded-lg bg-zinc-950 transition-colors"
+                                  title="Download PDF Invoice"
+                                >
+                                  PDF
+                                </button>
+                                <button
+                                  onClick={() => downloadInvoiceDOCX(o)}
+                                  className="px-2.5 py-1.5 border border-zinc-800 hover:border-emerald-400 text-[10px] font-heading font-bold text-zinc-300 hover:text-emerald-400 rounded-lg bg-zinc-950 transition-colors"
+                                  title="Download Word (.docx) Invoice"
+                                >
+                                  DOCX
+                                </button>
                                 <button 
                                   onClick={() => handleDeleteOrder(o._id || o.id!)}
                                   className="p-2 border border-zinc-800 hover:border-red-500 text-zinc-400 hover:text-red-500 rounded-lg bg-zinc-950 transition-colors"
@@ -1088,6 +1116,25 @@ export default function AdminDashboard() {
                         ₹{Number(selectedOrder.totalAmount ?? selectedOrder.total ?? 0).toLocaleString()}
                       </div>
                     </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-3 mt-6 pt-5 border-t border-zinc-800">
+                    <button
+                      type="button"
+                      onClick={() => downloadInvoicePDF(selectedOrder)}
+                      className="flex items-center gap-2 px-4 py-2.5 bg-[#00ccff] text-black font-heading text-xs font-bold tracking-wider rounded-xl hover:opacity-90 transition-opacity"
+                    >
+                      <FileText className="w-4 h-4" />
+                      DOWNLOAD PDF INVOICE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadInvoiceDOCX(selectedOrder)}
+                      className="flex items-center gap-2 px-4 py-2.5 bg-zinc-900 border border-[#00ccff]/40 text-[#00ccff] font-heading text-xs font-bold tracking-wider rounded-xl hover:bg-[#00ccff]/10 transition-colors"
+                    >
+                      <FileText className="w-4 h-4" />
+                      DOWNLOAD DOCX INVOICE
+                    </button>
                   </div>
                 </div>
               </div>

@@ -19,9 +19,9 @@ router.get('/', async (req: Request, res: Response) => {
 
     const snapshot = await query.get();
     const products = snapshot.docs.map(doc => ({
+      ...doc.data(),
       _id: doc.id,
-      id: doc.id, // Keep both for compatibility
-      ...doc.data()
+      id: doc.id, // Always preserve real Firestore doc ID
     }));
     
     // Sort in memory by createdAt descending to avoid requiring Firestore composite indexes
@@ -31,6 +31,7 @@ router.get('/', async (req: Request, res: Response) => {
       return bTime - aTime;
     });
     
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.json(products);
   } catch (error: any) {
     res.status(500).json({ message: 'Error fetching products', error: error.message });
@@ -44,7 +45,8 @@ router.get('/:id', async (req: Request, res: Response) => {
     if (!docRef.exists) {
       return res.status(404).json({ message: 'Product not found' });
     }
-    res.json({ _id: docRef.id, id: docRef.id, ...docRef.data() });
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.json({ ...docRef.data(), _id: docRef.id, id: docRef.id });
   } catch (error: any) {
     res.status(500).json({ message: 'Error fetching product details', error: error.message });
   }
@@ -159,7 +161,8 @@ router.put('/:id', authenticateToken, requireAdmin, upload.single('image'), asyn
     
     // Fetch updated data to return
     const updatedSnap = await docRef.get();
-    res.json({ _id: updatedSnap.id, id: updatedSnap.id, ...updatedSnap.data() });
+    res.set('Cache-Control', 'no-store');
+    res.json({ ...updatedSnap.data(), _id: updatedSnap.id, id: updatedSnap.id });
   } catch (error: any) {
     res.status(500).json({ message: 'Error updating product', error: error.message });
   }

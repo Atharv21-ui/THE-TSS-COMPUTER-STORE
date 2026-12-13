@@ -9,6 +9,7 @@ import LedTv from './pages/LedTv';
 import Accessories from './pages/Accessories';
 import RefurbishedItems from './pages/RefurbishedItems';
 import Services from './pages/Services';
+import About from './pages/About';
 import Contact from './pages/Contact';
 import Warranty from './pages/Warranty';
 import Downloads from './pages/Downloads';
@@ -20,12 +21,14 @@ import RelatedProducts from './pages/RelatedProducts';
 import { CartProvider } from './context/CartContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { AdminEditProvider } from './context/AdminEditContext';
 import './App.css';
 
 function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
+        <AdminEditProvider>
         <CartProvider>
       <Routes>
         <Route path="/" element={<Layout />}>
@@ -37,6 +40,7 @@ function App() {
           <Route path="accessories" element={<Accessories />} />
           <Route path="refurbished" element={<RefurbishedItems />} />
           <Route path="services" element={<Services />} />
+          <Route path="about" element={<About />} />
           <Route path="related-products" element={<RelatedProducts />} />
           <Route path="contact" element={<Contact />} />
           <Route path="warranty" element={<Warranty />} />
@@ -48,6 +52,7 @@ function App() {
         <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
       </CartProvider>
+      </AdminEditProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

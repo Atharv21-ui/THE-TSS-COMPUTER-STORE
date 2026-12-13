@@ -5,10 +5,12 @@ import { MultiStepLoader } from '../components/ui/multi-step-loader';
 import AnimatedButton from '../components/AnimatedButton';
 import ArrowButton from '../components/ArrowButton';
 import FloatingInput from '../components/FloatingInput';
-import { CheckCircle, ShieldCheck, Trash2, Shield, CreditCard, Smartphone, Building } from 'lucide-react';
+import { CheckCircle, ShieldCheck, Trash2, Shield, CreditCard, Smartphone, Building, Download, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useLanguage } from '../context/LanguageContext';
+import { downloadInvoiceDOCX, downloadInvoicePDF } from '../lib/invoiceGenerator';
+import type { InvoiceOrderData } from '../lib/invoiceGenerator';
 
 const loadingStates = [
   { text: "Securing Razorpay tunnel..." },
@@ -24,6 +26,7 @@ export default function Checkout() {
   const { formatPrice, t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState<InvoiceOrderData | null>(null);
   
   const [user, setUser] = useState<any>(null);
   const [firstName, setFirstName] = useState('');
@@ -106,25 +109,29 @@ export default function Checkout() {
             });
 
             if (verifyRes.success) {
+              const orderPayload = {
+                orderId: response.razorpay_order_id || `ORD-${Date.now().toString(36).toUpperCase()}`,
+                userId: user?.uid || 'guest',
+                customerName: `${firstName} ${lastName}`.trim() || user?.name || 'Valued Customer',
+                customerEmail: user?.email || 'customer@example.com',
+                customerPhone: '',
+                shippingAddress: `${address}, ${city}, ${postalCode}`.trim(),
+                items: cartItems.map(item => ({
+                  id: item.id,
+                  title: item.title,
+                  price: item.price,
+                  quantity: item.quantity || 1,
+                  src: item.src
+                })),
+                totalAmount: cartTotal,
+                paymentId: response.razorpay_payment_id || `pay_${Date.now()}`,
+                paymentStatus: 'Paid',
+                status: 'Processing',
+                createdAt: new Date().toISOString()
+              };
+              setCompletedOrder(orderPayload);
               try {
-                await api.post('/orders', {
-                  orderId: response.razorpay_order_id || `ORD-${Date.now().toString(36).toUpperCase()}`,
-                  userId: user?.uid || 'guest',
-                  customerName: `${firstName} ${lastName}`.trim() || user?.name || 'Valued Customer',
-                  customerEmail: user?.email || 'customer@example.com',
-                  customerPhone: '',
-                  shippingAddress: `${address}, ${city}, ${postalCode}`.trim(),
-                  items: cartItems.map(item => ({
-                    id: item.id,
-                    title: item.title,
-                    price: item.price,
-                    quantity: item.quantity || 1,
-                    src: item.src
-                  })),
-                  totalAmount: cartTotal,
-                  paymentId: response.razorpay_payment_id || `pay_${Date.now()}`,
-                  paymentStatus: 'Paid'
-                });
+                await api.post('/orders', orderPayload);
               } catch (orderErr) {
                 console.error('Failed to save order record:', orderErr);
               }
@@ -169,9 +176,40 @@ export default function Checkout() {
       <div className="page-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh', textAlign: 'center' }}>
         <CheckCircle size={80} color="var(--accent-color)" style={{ marginBottom: '30px' }} />
         <h1 className="font-heading" style={{ fontSize: '4rem', textTransform: 'uppercase', marginBottom: '20px' }}>ORDER SECURED</h1>
-        <p className="text-muted" style={{ maxWidth: '600px', lineHeight: '1.6', marginBottom: '40px' }}>
-          Your high-performance hardware has been provisioned and paid via Razorpay. A confirmation email with tracking details has been sent to your inbox.
+        <p className="text-muted" style={{ maxWidth: '600px', lineHeight: '1.6', marginBottom: '30px' }}>
+          Your high-performance hardware has been provisioned and paid via Razorpay. Download your official tax invoice below.
         </p>
+        {completedOrder && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', justifyContent: 'center', marginBottom: '32px' }}>
+            <button
+              type="button"
+              onClick={() => downloadInvoicePDF(completedOrder)}
+              className="btn-solid"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 22px', fontWeight: 700 }}
+            >
+              <Download size={16} /> DOWNLOAD INVOICE (PDF)
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadInvoiceDOCX(completedOrder)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '12px 22px',
+                fontWeight: 700,
+                border: '1px solid var(--accent-color)',
+                color: 'var(--accent-color)',
+                borderRadius: '6px',
+                fontFamily: 'var(--font-heading)',
+                fontSize: '12px',
+                letterSpacing: '1.5px',
+              }}
+            >
+              <FileText size={16} /> DOWNLOAD INVOICE (DOCX)
+            </button>
+          </div>
+        )}
         <Link to="/" style={{ textDecoration: 'none' }}>
           <ArrowButton text="RETURN TO SECURE TERMINAL" />
         </Link>

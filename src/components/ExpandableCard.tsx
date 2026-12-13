@@ -153,11 +153,12 @@ export function ExpandableCardGrid({ products }: { products: ProductCardData[] }
           <motion.div
             layoutId={`card-${card.title}-${id}`}
             key={`card-${card.title}-${id}`}
+            data-product-id={card.id}
             onClick={() => setActive(card)}
             className="product-card cursor-pointer"
           >
             <div className="product-badge">{card.badge}</div>
-            <motion.div layoutId={`image-${card.title}-${id}`}>
+            <motion.div layoutId={`image-${card.title}-${id}`} style={{ overflow: 'hidden', flexShrink: 0 }}>
               <img src={card.src} alt={card.title} className="product-img" />
             </motion.div>
             <div className="product-details">

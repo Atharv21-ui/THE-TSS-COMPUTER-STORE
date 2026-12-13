@@ -244,6 +244,7 @@ export default function Storefront() {
           <Link to="/accessories" className="sf-pill">{t('nav.accessories')}</Link>
           <Link to="/refurbished" className="sf-pill">{t('nav.refurbished')}</Link>
           <Link to="/services" className="sf-pill">{t('nav.services')}</Link>
+          <Link to="/about" className="sf-pill">{t('nav.about')}</Link>
         </div>
 
         <div className="sf-pickup-chip">
@@ -294,7 +295,7 @@ export default function Storefront() {
                 </>
               )}
 
-              <div className="sf-hero-grid">
+              <div className="sf-hero-grid" data-product-id={activeLaptop.id}>
                 <div className="sf-hero-info">
                   <div className="sf-deal-badges">
                     <span className="sf-deal-tag">
@@ -550,7 +551,7 @@ export default function Storefront() {
 
         <div className="sf-deals-rail" ref={dealsRailRef}>
           {todaysDeals.map((item) => (
-            <div key={item.id} className="sf-deal-card">
+            <div key={item.id} className="sf-deal-card" data-product-id={item.id}>
               <div className="sf-deal-img-wrap">
                 {item.badge && <div className="product-badge">{item.badge}</div>}
                 <img src={item.src} alt={item.title} />
@@ -592,26 +593,7 @@ export default function Storefront() {
         </section>
       )}
 
-      {/* 5. SIGNATURE TSS SCROLLING MARQUEE */}
-      <div className="marquee-container">
-        <div className="marquee-content font-heading">
-          <span>THE TSS COMPUTER STORE</span>
-          <span>•</span>
-          <span>TODAY&apos;S TOP DEALS</span>
-          <span>•</span>
-          <span>LAPTOPS &amp; DESKTOPS</span>
-          <span>•</span>
-          <span>LED TV &amp; MONITORS</span>
-          <span>•</span>
-          <span>PRINTERS &amp; ACCESSORIES</span>
-          <span>•</span>
-          <span>REFURBISHED CATEGORY</span>
-          <span>•</span>
-          <span>THE TSS COMPUTER STORE</span>
-        </div>
-      </div>
-
-      {/* 6. MAIN PRODUCTS CATALOG BELOW DEALS + STORE INFO */}
+      {/* 5. MAIN PRODUCTS CATALOG BELOW DEALS + STORE INFO */}
       <TracingBeam>
         <section className="sf-catalog-section" ref={catalogRef}>
           <div className="sf-section-header">

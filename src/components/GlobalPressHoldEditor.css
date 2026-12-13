@@ -1,0 +1,392 @@
+/* Global Click-and-Hold-to-Edit Overlay, Modal & Admin Director Bar (TSS Theme) */
+
+/* Subtle hover cue when admin hold-to-edit mode is active */
+body.tss-admin-edit-mode img:hover,
+body.tss-admin-edit-mode [data-product-id]:hover {
+  outline: 1.5px dashed rgba(var(--accent-color-rgb, 0, 204, 255), 0.55);
+  outline-offset: 2px;
+}
+
+/* Circular Hold Progress Ring following pointer */
+.tss-hold-indicator {
+  position: fixed;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tss-hold-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(12, 12, 18, 0.88);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(var(--accent-color-rgb, 0, 204, 255), 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(var(--accent-color-rgb, 0, 204, 255), 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.tss-hold-ring svg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+}
+
+.tss-hold-pct {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  z-index: 1;
+}
+
+.tss-hold-label {
+  background: rgba(12, 12, 18, 0.92);
+  color: #ffffff;
+  border: 1px solid var(--accent-color);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Quick-Edit Modal Backdrop & Card */
+.tss-edit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tss-edit-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--card-bg);
+  color: var(--text-main);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 32px rgba(var(--accent-color-rgb, 0, 204, 255), 0.16);
+  display: flex;
+  flex-direction: column;
+}
+
+.dark .tss-edit-modal {
+  background: #111118;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tss-edit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.tss-edit-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tss-edit-badge {
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--accent-color);
+  color: var(--bg-dark);
+  font-family: var(--font-heading);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.tss-edit-heading {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tss-edit-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.tss-edit-close:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.tss-edit-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tss-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tss-edit-field label {
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tss-edit-input,
+.tss-edit-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.tss-edit-input:focus,
+.tss-edit-textarea:focus {
+  border-color: var(--accent-color);
+}
+
+.tss-edit-preview {
+  width: 100%;
+  height: 170px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tss-edit-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tss-edit-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.tss-edit-error {
+  font-size: 12px;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.tss-edit-footer {
+  padding: 16px 22px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tss-edit-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tss-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+.tss-edit-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.tss-edit-btn.primary {
+  background: var(--accent-color);
+  color: var(--bg-dark);
+  border-color: var(--accent-color);
+}
+
+.tss-edit-btn.primary:hover {
+  opacity: 0.9;
+  color: var(--bg-dark);
+}
+
+.tss-edit-btn.danger {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #ef4444;
+}
+
+.tss-edit-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* Floating Admin Director Bar */
+.tss-director-bar {
+  position: fixed;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9990;
+  background: rgba(14, 14, 20, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(var(--accent-color-rgb, 0, 204, 255), 0.45);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55), 0 0 24px rgba(var(--accent-color-rgb, 0, 204, 255), 0.18);
+  border-radius: 999px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f8fafc;
+  max-width: 94vw;
+  flex-wrap: wrap;
+  justify-content: center;
+  user-select: none;
+}
+
+.tss-director-pill {
+  position: fixed;
+  bottom: 64px;
+  left: 18px;
+  z-index: 9990;
+  background: rgba(14, 14, 20, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--accent-color);
+  color: #f8fafc;
+  padding: 8px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease;
+}
+
+.tss-director-pill:hover {
+  transform: scale(1.04);
+}
+
+.tss-director-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ff88;
+  box-shadow: 0 0 10px #00ff88;
+}
+
+.tss-director-label {
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: var(--accent-color);
+  text-transform: uppercase;
+}
+
+.tss-director-hint {
+  font-size: 11px;
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.tss-director-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.tss-director-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.tss-director-btn.active {
+  background: var(--accent-color);
+  color: #0c0c12;
+  border-color: var(--accent-color);
+}
+
+@media (max-width: 768px) {
+  .tss-director-hint {
+    display: none;
+  }
+  .tss-edit-row-2 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -9,6 +9,8 @@ import { api } from '../lib/api';
 import { auth, googleProvider } from '../config/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
 import { useLanguage } from '../context/LanguageContext';
+import { downloadInvoiceDOCX, downloadInvoicePDF } from '../lib/invoiceGenerator';
+import type { InvoiceOrderData } from '../lib/invoiceGenerator';
 
 interface UserProfile {
   name?: string;
@@ -35,7 +37,8 @@ export default function Account() {
 
   const handleEditProfile = () => alert('Profile editing mode activated. (Implementation pending)');
   const handleTrackOrder = (orderId: string) => alert(`Connecting to logistics provider...\nOrder ${orderId} Status: Out for Delivery in Neo San Francisco`);
-  const handleInvoice = (orderId: string) => alert(`Downloading PDF Invoice for ${orderId}...`);
+  const handleInvoicePDF = (order: InvoiceOrderData) => downloadInvoicePDF(order);
+  const handleInvoiceDOCX = (order: InvoiceOrderData) => downloadInvoiceDOCX(order);
   // Login Form State
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -450,7 +453,39 @@ export default function Account() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontWeight: 'bold', marginBottom: '10px' }}>₹1,24,999.00</div>
-                    <AnimatedButton text="TRACK" className="outline-variant" onClick={() => handleTrackOrder('TSS-8892-X')} />
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <AnimatedButton text="TRACK" className="outline-variant" onClick={() => handleTrackOrder('TSS-8892-X')} />
+                      <AnimatedButton
+                        text="PDF"
+                        className="outline-variant"
+                        onClick={() => handleInvoicePDF({
+                          orderId: 'TSS-8892-X',
+                          customerName: user?.name || 'Valued Customer',
+                          customerEmail: user?.email || '',
+                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
+                          date: '12.01.2025',
+                          status: 'Delivered',
+                          paymentStatus: 'Paid',
+                          totalAmount: 124999,
+                          items: [{ title: 'TSS Blade X1 (Cyber Blue)', price: 124999, quantity: 1 }]
+                        })}
+                      />
+                      <AnimatedButton
+                        text="DOCX"
+                        className="outline-variant"
+                        onClick={() => handleInvoiceDOCX({
+                          orderId: 'TSS-8892-X',
+                          customerName: user?.name || 'Valued Customer',
+                          customerEmail: user?.email || '',
+                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
+                          date: '12.01.2025',
+                          status: 'Delivered',
+                          paymentStatus: 'Paid',
+                          totalAmount: 124999,
+                          items: [{ title: 'TSS Blade X1 (Cyber Blue)', price: 124999, quantity: 1 }]
+                        })}
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -463,7 +498,38 @@ export default function Account() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontWeight: 'bold', marginBottom: '10px' }}>₹14,999.00</div>
-                    <AnimatedButton text="INVOICE" className="outline-variant" onClick={() => handleInvoice('TSS-7104-Y')} />
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <AnimatedButton
+                        text="INVOICE PDF"
+                        className="outline-variant"
+                        onClick={() => handleInvoicePDF({
+                          orderId: 'TSS-7104-Y',
+                          customerName: user?.name || 'Valued Customer',
+                          customerEmail: user?.email || '',
+                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
+                          date: '08.15.2025',
+                          status: 'Delivered',
+                          paymentStatus: 'Paid',
+                          totalAmount: 14999,
+                          items: [{ title: 'Quantum Mechanical Keyboard', price: 14999, quantity: 1 }]
+                        })}
+                      />
+                      <AnimatedButton
+                        text="INVOICE DOCX"
+                        className="outline-variant"
+                        onClick={() => handleInvoiceDOCX({
+                          orderId: 'TSS-7104-Y',
+                          customerName: user?.name || 'Valued Customer',
+                          customerEmail: user?.email || '',
+                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
+                          date: '08.15.2025',
+                          status: 'Delivered',
+                          paymentStatus: 'Paid',
+                          totalAmount: 14999,
+                          items: [{ title: 'Quantum Mechanical Keyboard', price: 14999, quantity: 1 }]
+                        })}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

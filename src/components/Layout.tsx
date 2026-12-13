@@ -8,6 +8,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
 import { useSEO } from '../hooks/useSEO';
 import StructuredData from './StructuredData';
+import GlobalPressHoldEditor from './GlobalPressHoldEditor';
+import AdminDirectorBar from './AdminDirectorBar';
 
 const TwitterIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
@@ -90,8 +92,8 @@ export default function Layout() {
   const showHeader = true;
 
   const socialLinks = [
-    { name: 'Website', icon: GlobeIcon, href: 'https://tsscomputerstore.com' },
-    { name: 'WhatsApp Help', icon: WhatsappIcon, href: 'https://wa.me/917317605285' },
+    { name: 'Website', icon: GlobeIcon, href: 'https://tsscomputers.in' },
+    { name: 'WhatsApp Help', icon: WhatsappIcon, href: 'https://wa.me/919795535285' },
     { name: 'Instagram', icon: InstagramIcon, href: 'https://instagram.com' },
     { name: 'YouTube', icon: YoutubeIcon, href: 'https://youtube.com' },
   ];
@@ -122,6 +124,7 @@ export default function Layout() {
           }}
           items={[
             { label: t('nav.home'), ariaLabel: 'Go to home', link: '/' },
+            { label: t('nav.about'), ariaLabel: 'About Technical Server Systems', link: '/about' },
             { label: t('nav.laptops'), ariaLabel: 'Shop laptops', link: '/laptops' },
             { label: t('nav.desktops'), ariaLabel: 'Shop desktops', link: '/desktops' },
             { label: t('nav.printers'), ariaLabel: 'Shop printers', link: '/printers' },
@@ -133,8 +136,8 @@ export default function Layout() {
             { label: t('nav.account'), ariaLabel: 'Manage account', link: '/account' },
           ]}
           socialItems={[
-            { label: 'Website', link: 'https://tsscomputerstore.com' },
-            { label: 'WhatsApp Direct', link: 'https://wa.me/917317605285' },
+            { label: 'Website', link: 'https://tsscomputers.in' },
+            { label: 'WhatsApp Direct', link: 'https://wa.me/919795535285' },
             { label: 'Instagram', link: 'https://instagram.com' },
             { label: 'YouTube', link: 'https://youtube.com' }
           ]}
@@ -168,7 +171,7 @@ export default function Layout() {
             {t('footer.desc')}
           </p>
           <div style={{ marginTop: '12px', fontSize: '12px', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <div><strong>Support Helpline:</strong> +91 73176-05285</div>
+            <div><strong>Support Helpline:</strong> +91 97955-35285</div>
             <div><strong>Sales & AMC Help:</strong> +91 94541-84285</div>
           </div>
           <div className="footer-social-links" style={{ marginTop: '16px' }}>
@@ -205,6 +208,7 @@ export default function Layout() {
           <div>
             <h4>{t('footer.support')}</h4>
             <ul>
+              <li><NavLink to="/about">{t('nav.about')}</NavLink></li>
               <li><NavLink to="/contact">{t('footer.contact')}</NavLink></li>
               <li><NavLink to="/warranty">{t('footer.warranty')}</NavLink></li>
               <li><NavLink to="/downloads">{t('footer.downloads')}</NavLink></li>
@@ -242,6 +246,7 @@ export default function Layout() {
                 <option value="Refurbished Category">Refurbished Category (रिफर्बिश्ड श्रेणी)</option>
                 <option value="Services">Services & Repair (सेवाएं और रिपेयर)</option>
                 <option value="Sales & AMC Plan">Sales & AMC Plan (सेल और एएमसी)</option>
+                <option value="Other">Other (अन्य)</option>
               </select>
               <FloatingInput label="Message / Requirement *" required isTextArea rows={3} value={footerForm.message} onChange={(e) => setFooterForm({ ...footerForm, message: e.target.value })} />
               <button disabled={footerSubmitting} className="btn-solid" style={{ width: '100%', padding: '12px', marginTop: '4px', fontWeight: 'bold', opacity: footerSubmitting ? 0.7 : 1 }}>
@@ -276,12 +281,15 @@ export default function Layout() {
         <div className="floating-helpline-cta">
           <div className="cta-content">
             <span className="cta-pulse"></span>
-            <span>📞 <strong>TSS Helpline:</strong> <a href="tel:+917317605285">+91 73176-05285</a></span>
+            <span>📞 <strong>TSS Helpline:</strong> <a href="tel:+919795535285">+91 97955-35285</a></span>
             <span className="cta-separator">|</span>
-            <span>💬 <a href="https://wa.me/917317605285" target="_blank" rel="noopener noreferrer">WhatsApp Support</a></span>
+            <span>💬 <a href="https://wa.me/919795535285" target="_blank" rel="noopener noreferrer">WhatsApp Support</a></span>
           </div>
         </div>
       )}
+      {/* Admin Click-and-Hold-to-Edit & Director Bar */}
+      <GlobalPressHoldEditor />
+      <AdminDirectorBar />
     </div>
   );
 }

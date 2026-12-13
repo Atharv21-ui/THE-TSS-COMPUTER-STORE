@@ -95,30 +95,34 @@
   box-shadow: 0 0 8px var(--accent-color);
 }
 
-/* 2. Top Deals Hero Banner (Amazon-style Spotlight Carousel) */
+/* 2. Top Deals Hero Banner (Amazon-style Full-Bleed Sliding PNG Offer Banner) */
 .sf-hero-section {
   position: relative;
-  padding: 36px 60px 28px;
+  padding: 0 0 84px;
   overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--accent-color-rgb, 0, 204, 255), 0.14) 0%,
+    rgba(var(--accent-color-rgb, 0, 204, 255), 0.04) 68%,
+    var(--bg-main) 100%
+  );
+  transition: background 0.6s ease;
 }
 
 .sf-hero-card {
   position: relative;
-  border-radius: 18px;
-  background: var(--card-bg-transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--card-border);
-  padding: 44px 72px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  padding: 36px 76px 28px;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), 0 0 32px rgba(var(--accent-color-rgb, 0, 204, 255), 0.12);
-  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+  box-shadow: none;
 }
 
 .dark .sf-hero-card {
-  background: rgba(16, 16, 22, 0.8);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(var(--accent-color-rgb, 0, 204, 255), 0.14);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .sf-hero-glow {
@@ -393,9 +397,12 @@
   box-shadow: 0 0 10px var(--accent-color);
 }
 
-/* 3. Amazon-style 4-Column Deal & Category Bento Row */
+/* 3. Amazon-style 4-Column Deal & Category Bento Row (Overlapping Hero Banner Bottom) */
 .sf-bento-row {
-  padding: 12px 60px 44px;
+  position: relative;
+  z-index: 6;
+  margin-top: -64px;
+  padding: 0 60px 44px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 22px;

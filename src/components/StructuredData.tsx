@@ -16,9 +16,9 @@ export default function StructuredData() {
         "@context": "https://schema.org",
         "@type": "ComputerStore",
         "name": "THE TSS COMPUTER STORE",
-        "image": "https://tsscomputer.in/logo.png",
-        "telephone": "+91-73176-05285",
-        "email": "support@tsscomputer.in",
+        "image": "https://tsscomputers.in/logo.png",
+        "telephone": "+91-97955-35285",
+        "email": "support@tsscomputers.in",
         "priceRange": "₹₹",
         "address": {
           "@type": "PostalAddress",
@@ -33,7 +33,7 @@ export default function StructuredData() {
           "latitude": 25.44842,
           "longitude": 78.56845
         },
-        "url": "https://tsscomputer.in",
+        "url": "https://tsscomputers.in",
         "openingHoursSpecification": [
           {
             "@type": "OpeningHoursSpecification",
@@ -79,7 +79,7 @@ export default function StructuredData() {
             "name": "How can I contact technical support or buy AMC plans?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You can contact Support/Technical Help at +91 73176-05285 and Sales/AMC Help at +91 94541-84285."
+              "text": "You can contact Support/Technical Help at +91 97955-35285 and Sales/AMC Help at +91 94541-84285."
             }
           },
           {

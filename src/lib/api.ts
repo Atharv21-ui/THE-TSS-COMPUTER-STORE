@@ -49,7 +49,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     cache: 'no-store' // Prevent browser caching of GET requests to fix stale polling
   };
 
-  const response = await fetch(`${API_BASE}${endpoint}`, config);
+  const isGet = !options.method || options.method.toUpperCase() === 'GET';
+  let finalEndpoint = endpoint;
+  if (isGet && endpoint.startsWith('/products')) {
+    const sep = endpoint.includes('?') ? '&' : '?';
+    finalEndpoint = `${endpoint}${sep}_t=${Date.now()}`;
+  }
+
+  const response = await fetch(`${API_BASE}${finalEndpoint}`, config);
   const data = await response.json();
 
   if (!response.ok) {
