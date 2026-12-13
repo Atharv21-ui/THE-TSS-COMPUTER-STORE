@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Star, MapPin } from 'lucide-react';
 import gsap from 'gsap';
 import AnimatedButton from './AnimatedButton';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const reviews = [
   {
@@ -19,8 +20,12 @@ const reviews = [
 ];
 
 export default function StoreInfo() {
+  const { settings } = useSiteSettings();
   const containerRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const telHref = `tel:${settings.contactPhone.replace(/[^0-9+]/g, '')}`;
+  const salesTelHref = `tel:${settings.salesPhone.replace(/[^0-9+]/g, '')}`;
+  const waHref = `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`;
 
   useEffect(() => {
     // Subtle reveal animation for the whole section
@@ -55,26 +60,25 @@ export default function StoreInfo() {
             </div>
             
             <h3 className="store-name font-heading">
-              THE TSS COMPUTER STORE
+              {settings.storeName}
             </h3>
             
             <p className="store-address">
-              B 6 Block, Shivpuri - Jhansi Rd,<br/>
-              Sangam Vihar, Jhansi, UP 284003
+              {settings.address}
             </p>
 
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', color: '#ccc', margin: '14px 0' }}>
               <tbody>
                 <tr style={{ borderBottom: '1px solid var(--card-border)' }}>
                   <td style={{ padding: '4px 0' }}>🕙 <strong>Timings:</strong></td>
-                  <td style={{ padding: '4px 0', textAlign: 'right' }}>10:00 AM – 8:00 PM (Off: Saturday)</td>
+                  <td style={{ padding: '4px 0', textAlign: 'right' }}>{settings.storeTimings} (Off: {settings.weeklyOff})</td>
                 </tr>
                 <tr>
                   <td style={{ padding: '4px 0' }}>📞 <strong>Helpline:</strong></td>
                   <td style={{ padding: '4px 0', textAlign: 'right' }}>
-                    <a href="tel:+919795535285" style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>97955-35285</a>
+                    <a href={telHref} style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>{settings.contactPhone}</a>
                     {' | '}
-                    <strong>Sales:</strong> <a href="tel:+919454184285" style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>94541-84285</a>
+                    <strong>Sales:</strong> <a href={salesTelHref} style={{ color: 'var(--accent-color)', textDecoration: 'none' }}>{settings.salesPhone}</a>
                   </td>
                 </tr>
               </tbody>
@@ -98,7 +102,7 @@ export default function StoreInfo() {
             </div>
 
             <div className="store-actions">
-               <a href="https://wa.me/919795535285" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+               <a href={waHref} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
                  <AnimatedButton text="WHATSAPP SUPPORT" className="outline-variant" />
                </a>
             </div>

@@ -5,6 +5,7 @@ import { GooeyInput } from './ui/gooey-input';
 import FloatingInput from './FloatingInput';
 import SearchModal from './SearchModal';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { api } from '../lib/api';
 import { useSEO } from '../hooks/useSEO';
 import StructuredData from './StructuredData';
@@ -49,7 +50,10 @@ export default function Layout() {
   });
 
   const { language, setLanguage, t } = useLanguage();
+  const { settings } = useSiteSettings();
   const location = useLocation();
+  const telHref = `tel:${settings.contactPhone.replace(/[^0-9+]/g, '')}`;
+  const waHref = `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`;
   
   const [introFinished, setIntroFinished] = useState(() => {
     return sessionStorage.getItem('tss_intro_shown') === 'true';
@@ -92,10 +96,10 @@ export default function Layout() {
   const showHeader = true;
 
   const socialLinks = [
-    { name: 'Website', icon: GlobeIcon, href: 'https://tsscomputers.in' },
-    { name: 'WhatsApp Help', icon: WhatsappIcon, href: 'https://wa.me/919795535285' },
-    { name: 'Instagram', icon: InstagramIcon, href: 'https://instagram.com' },
-    { name: 'YouTube', icon: YoutubeIcon, href: 'https://youtube.com' },
+    { name: 'Website', icon: GlobeIcon, href: settings.websiteUrl || 'https://tsscomputers.in' },
+    { name: 'WhatsApp Help', icon: WhatsappIcon, href: waHref },
+    { name: 'Instagram', icon: InstagramIcon, href: settings.instagramUrl || 'https://instagram.com' },
+    { name: 'YouTube', icon: YoutubeIcon, href: settings.youtubeUrl || 'https://youtube.com' },
   ];
 
   return (
@@ -136,10 +140,10 @@ export default function Layout() {
             { label: t('nav.account'), ariaLabel: 'Manage account', link: '/account' },
           ]}
           socialItems={[
-            { label: 'Website', link: 'https://tsscomputers.in' },
-            { label: 'WhatsApp Direct', link: 'https://wa.me/919795535285' },
-            { label: 'Instagram', link: 'https://instagram.com' },
-            { label: 'YouTube', link: 'https://youtube.com' }
+            { label: 'Website', link: settings.websiteUrl || 'https://tsscomputers.in' },
+            { label: 'WhatsApp Direct', link: waHref },
+            { label: 'Instagram', link: settings.instagramUrl || 'https://instagram.com' },
+            { label: 'YouTube', link: settings.youtubeUrl || 'https://youtube.com' }
           ]}
           colors={['var(--card-bg)', '#222']}
           accentColor="var(--accent-color)"
@@ -150,6 +154,27 @@ export default function Layout() {
 
       {/* Dynamic Page Content */}
       <main style={{ flexGrow: 1 }}>
+        {settings.announcementEnabled && settings.announcementText && (
+          <div
+            style={{
+              marginTop: '72px',
+              marginBottom: '-72px',
+              position: 'relative',
+              zIndex: 20,
+              background: 'var(--accent-color)',
+              color: '#0c0c12',
+              textAlign: 'center',
+              padding: '8px 20px',
+              fontFamily: 'var(--font-heading)',
+              fontSize: '11px',
+              fontWeight: 800,
+              letterSpacing: '1.5px',
+              textTransform: 'uppercase',
+            }}
+          >
+            {settings.announcementText}
+          </div>
+        )}
         <Outlet />
       </main>
 
@@ -165,14 +190,15 @@ export default function Layout() {
             }} 
             style={{ textDecoration: 'none', color: 'inherit' }}
           >
-            <h2 className="footer-logo font-heading" style={{ fontSize: '1.4rem', cursor: 'pointer' }}>THE TSS COMPUTER STORE</h2>
+            <h2 className="footer-logo font-heading" style={{ fontSize: '1.4rem', cursor: 'pointer' }}>{settings.storeName}</h2>
           </Link>
           <p className="text-muted" style={{ fontSize: '12px', lineHeight: '1.6' }}>
-            {t('footer.desc')}
+            {settings.storeTagline || t('footer.desc')}
           </p>
           <div style={{ marginTop: '12px', fontSize: '12px', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <div><strong>Support Helpline:</strong> +91 97955-35285</div>
-            <div><strong>Sales & AMC Help:</strong> +91 94541-84285</div>
+            <div><strong>Support Helpline:</strong> {settings.contactPhone}</div>
+            <div><strong>Sales & AMC Help:</strong> {settings.salesPhone}</div>
+            <div style={{ marginTop: '4px' }}>{settings.address}</div>
           </div>
           <div className="footer-social-links" style={{ marginTop: '16px' }}>
             {socialLinks.map((item) => {
@@ -277,13 +303,13 @@ export default function Layout() {
       </footer>
 
       {/* Floating CTA Banner */}
-      {showHeader && (
+      {showHeader && settings.showFloatingHelpline && (
         <div className="floating-helpline-cta">
           <div className="cta-content">
             <span className="cta-pulse"></span>
-            <span>📞 <strong>TSS Helpline:</strong> <a href="tel:+919795535285">+91 97955-35285</a></span>
+            <span>📞 <strong>TSS Helpline:</strong> <a href={telHref}>{settings.contactPhone}</a></span>
             <span className="cta-separator">|</span>
-            <span>💬 <a href="https://wa.me/919795535285" target="_blank" rel="noopener noreferrer">WhatsApp Support</a></span>
+            <span>💬 <a href={waHref} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></span>
           </div>
         </div>
       )}

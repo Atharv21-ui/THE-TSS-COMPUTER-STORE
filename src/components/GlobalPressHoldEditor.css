@@ -2,7 +2,8 @@
 
 /* Subtle hover cue when admin hold-to-edit mode is active */
 body.tss-admin-edit-mode img:hover,
-body.tss-admin-edit-mode [data-product-id]:hover {
+body.tss-admin-edit-mode [data-product-id]:hover,
+body.tss-admin-edit-mode [data-hero-deal-id]:hover {
   outline: 1.5px dashed rgba(var(--accent-color-rgb, 0, 204, 255), 0.55);
   outline-offset: 2px;
 }

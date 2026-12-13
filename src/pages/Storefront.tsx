@@ -11,6 +11,8 @@ import StoreInfo from '../components/StoreInfo';
 import { TracingBeam } from '../components/ui/tracing-beam';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
+import type { HeroDealItem } from '../context/SiteSettingsContext';
 import { api } from '../lib/api';
 import './Storefront.css';
 
@@ -18,6 +20,10 @@ interface CatalogProduct extends ProductCardData {
   category?: string;
   stock?: number;
 }
+
+type HeroSlide =
+  | { kind: 'deal'; deal: HeroDealItem }
+  | { kind: 'laptop'; laptop: CatalogProduct };
 
 const HERO_ACCENT_PALETTE = ['#00ccff', '#ff3300', '#00ff88', '#ff0055', '#ffaa00'];
 
@@ -48,6 +54,7 @@ function applyAccentColor(hex: string) {
 export default function Storefront() {
   const { formatPrice, t } = useLanguage();
   const { addToCart } = useCart();
+  const { settings, loadingSettings } = useSiteSettings();
   const navigate = useNavigate();
 
   const [activeDealIndex, setActiveDealIndex] = useState(0);
@@ -62,14 +69,20 @@ export default function Storefront() {
   const dealsRailRef = useRef<HTMLDivElement>(null);
   const catalogRef = useRef<HTMLElement>(null);
 
-  // Only real laptops from inventory in the hero section
+  // Dynamic deals from Firestore + real inventory laptops
+  const activeDeals = settings.deals.filter((d) => d.active !== false);
   const allInventoryLaptops = products.filter(
     (p) => (p.category || '').toLowerCase() === 'laptops'
   );
   const inStockLaptops = allInventoryLaptops.filter((p) => (p.stock ?? 1) > 0);
   const heroLaptops = inStockLaptops.length > 0 ? inStockLaptops : allInventoryLaptops;
-  const safeHeroIndex = heroLaptops.length > 0 ? activeDealIndex % heroLaptops.length : 0;
-  const activeLaptop = heroLaptops[safeHeroIndex];
+
+  const heroSlides: HeroSlide[] = [
+    ...activeDeals.map((deal): HeroSlide => ({ kind: 'deal', deal })),
+    ...heroLaptops.map((laptop): HeroSlide => ({ kind: 'laptop', laptop })),
+  ];
+  const safeHeroIndex = heroSlides.length > 0 ? activeDealIndex % heroSlides.length : 0;
+  const activeSlide = heroSlides[safeHeroIndex];
 
   // Sync accent color & entrance animation on mount
   useEffect(() => {
@@ -110,21 +123,21 @@ export default function Storefront() {
     };
   }, []);
 
-  // Auto-rotate hero inventory laptops
+  // Auto-rotate hero slides
   useEffect(() => {
-    if (isPaused || heroLaptops.length <= 1) return;
+    if (isPaused || heroSlides.length <= 1) return;
     const timer = window.setInterval(() => {
       setActiveDealIndex((prev) => {
-        const next = (prev + 1) % heroLaptops.length;
+        const next = (prev + 1) % heroSlides.length;
         applyAccentColor(HERO_ACCENT_PALETTE[next % HERO_ACCENT_PALETTE.length]);
         return next;
       });
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [isPaused, heroLaptops.length]);
+  }, [isPaused, heroSlides.length]);
 
   const changeDeal = (index: number) => {
-    if (index === safeHeroIndex || heroLaptops.length === 0) return;
+    if (index === safeHeroIndex || heroSlides.length === 0) return;
     const nextHex = HERO_ACCENT_PALETTE[index % HERO_ACCENT_PALETTE.length];
 
     if (heroImgRef.current) {
@@ -151,24 +164,24 @@ export default function Storefront() {
   };
 
   const handleHeroAddToCart = () => {
-    if (!activeLaptop) return;
+    if (!activeSlide || activeSlide.kind !== 'laptop') return;
     const item = {
-      id: activeLaptop.id,
-      title: activeLaptop.title,
-      price: activeLaptop.price,
-      src: activeLaptop.src
+      id: activeSlide.laptop.id,
+      title: activeSlide.laptop.title,
+      price: activeSlide.laptop.price,
+      src: activeSlide.laptop.src
     };
     addToCart(item);
     navigate('/related-products', { state: { addedProduct: item } });
   };
 
   const handleHeroBuyNow = () => {
-    if (!activeLaptop) return;
+    if (!activeSlide || activeSlide.kind !== 'laptop') return;
     const item = {
-      id: activeLaptop.id,
-      title: activeLaptop.title,
-      price: activeLaptop.price,
-      src: activeLaptop.src
+      id: activeSlide.laptop.id,
+      title: activeSlide.laptop.title,
+      price: activeSlide.laptop.price,
+      src: activeSlide.laptop.src
     };
     addToCart(item);
     navigate('/checkout');
@@ -247,13 +260,15 @@ export default function Storefront() {
           <Link to="/about" className="sf-pill">{t('nav.about')}</Link>
         </div>
 
-        <div className="sf-pickup-chip">
-          <span className="sf-pickup-dot" />
-          Store Pickup Available
-        </div>
+        {settings.showStorePickup && (
+          <div className="sf-pickup-chip">
+            <span className="sf-pickup-dot" />
+            Store Pickup Available
+          </div>
+        )}
       </nav>
 
-      {/* 2. TOP DEALS HERO CAROUSEL (INVENTORY LAPTOPS ONLY) */}
+      {/* 2. TOP DEALS HERO CAROUSEL (DYNAMIC DEALS + INVENTORY LAPTOPS) */}
       <section
         className="sf-hero-section sf-animate-in"
         onMouseEnter={() => setIsPaused(true)}
@@ -261,24 +276,26 @@ export default function Storefront() {
       >
         <div className="sf-hero-card">
           <div className="sf-hero-glow" />
-          <div className="sf-hero-bg-word font-heading">TSS LAPTOPS</div>
+          <div className="sf-hero-bg-word font-heading">
+            {activeSlide?.kind === 'deal' ? 'TSS OFFERS' : 'TSS LAPTOPS'}
+          </div>
 
-          {loading ? (
+          {loading && loadingSettings ? (
             <div className="sf-hero-grid" style={{ minHeight: '340px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <div className="font-heading tracking-widest text-zinc-500 animate-pulse">
-                LOADING INVENTORY LAPTOPS...
+                LOADING STORE DEALS &amp; INVENTORY...
               </div>
             </div>
-          ) : activeLaptop ? (
+          ) : activeSlide ? (
             <>
-              {heroLaptops.length > 1 && (
+              {heroSlides.length > 1 && (
                 <>
                   <button
                     type="button"
                     className="sf-carousel-arrow prev"
-                    aria-label="Previous laptop"
+                    aria-label="Previous slide"
                     onClick={() =>
-                      changeDeal((safeHeroIndex - 1 + heroLaptops.length) % heroLaptops.length)
+                      changeDeal((safeHeroIndex - 1 + heroSlides.length) % heroSlides.length)
                     }
                   >
                     <ChevronLeft size={20} />
@@ -287,96 +304,165 @@ export default function Storefront() {
                   <button
                     type="button"
                     className="sf-carousel-arrow next"
-                    aria-label="Next laptop"
-                    onClick={() => changeDeal((safeHeroIndex + 1) % heroLaptops.length)}
+                    aria-label="Next slide"
+                    onClick={() => changeDeal((safeHeroIndex + 1) % heroSlides.length)}
                   >
                     <ChevronRight size={20} />
                   </button>
                 </>
               )}
 
-              <div className="sf-hero-grid" data-product-id={activeLaptop.id}>
-                <div className="sf-hero-info">
-                  <div className="sf-deal-badges">
-                    <span className="sf-deal-tag">
-                      <Zap size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
-                      {activeLaptop.badge || 'IN STOCK LAPTOP'}
-                    </span>
-                    {typeof activeLaptop.stock === 'number' && (
-                      <span className="sf-deal-discount">
-                        <Tag size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
-                        {activeLaptop.stock > 0 ? `${activeLaptop.stock} IN STOCK` : 'OUT OF STOCK'}
+              {activeSlide.kind === 'deal' ? (
+                <div
+                  data-hero-deal-id={activeSlide.deal.id}
+                  className={activeSlide.deal.image ? 'sf-hero-grid' : 'sf-hero-grid sf-hero-text-only'}
+                >
+                  <div className="sf-hero-info" style={!activeSlide.deal.image ? { alignItems: 'center', textAlign: 'center', maxWidth: '820px', margin: '0 auto' } : undefined}>
+                    <div className="sf-deal-badges" style={!activeSlide.deal.image ? { justifyContent: 'center' } : undefined}>
+                      <span className="sf-deal-tag">
+                        <Zap size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
+                        {activeSlide.deal.tag || 'SPECIAL OFFER'}
                       </span>
-                    )}
-                  </div>
-
-                  <h1 className="sf-hero-title font-heading">{activeLaptop.title}</h1>
-                  {activeLaptop.description && (
-                    <p className="sf-hero-subtitle">{activeLaptop.description}</p>
-                  )}
-
-                  <div className="sf-hero-pricing">
-                    <span className="sf-hero-price">{formatPrice(activeLaptop.price)}</span>
-                  </div>
-
-                  {extractSpecChips(activeLaptop.specs).length > 0 && (
-                    <div className="sf-hero-specs">
-                      {extractSpecChips(activeLaptop.specs).map((spec, idx) => (
-                        <span key={`${activeLaptop.id}-spec-${idx}`} className="sf-spec-chip">
-                          {spec}
+                      {activeSlide.deal.badge && (
+                        <span className="sf-deal-discount">
+                          <Tag size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
+                          {activeSlide.deal.badge}
                         </span>
-                      ))}
+                      )}
+                    </div>
+
+                    <h1 className="sf-hero-title font-heading">{activeSlide.deal.title}</h1>
+                    {activeSlide.deal.subtitle && (
+                      <p className="sf-hero-subtitle" style={!activeSlide.deal.image ? { maxWidth: '680px' } : undefined}>
+                        {activeSlide.deal.subtitle}
+                      </p>
+                    )}
+
+                    {activeSlide.deal.price && (
+                      <div className="sf-hero-pricing" style={!activeSlide.deal.image ? { justifyContent: 'center' } : undefined}>
+                        <span className="sf-hero-price">{activeSlide.deal.price}</span>
+                      </div>
+                    )}
+
+                    <div className="sf-hero-actions" style={!activeSlide.deal.image ? { justifyContent: 'center' } : undefined}>
+                      <AnimatedButton
+                        text={activeSlide.deal.ctaText || 'EXPLORE DEALS'}
+                        onClick={() => {
+                          const target = activeSlide.deal.ctaLink || '/laptops';
+                          if (target.startsWith('http://') || target.startsWith('https://')) {
+                            window.open(target, '_blank', 'noopener,noreferrer');
+                          } else {
+                            navigate(target);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {activeSlide.deal.image && (
+                    <div className="sf-hero-visual">
+                      <img
+                        ref={heroImgRef}
+                        src={activeSlide.deal.image}
+                        alt={activeSlide.deal.title}
+                        className="sf-hero-img"
+                      />
                     </div>
                   )}
+                </div>
+              ) : (
+                <div className="sf-hero-grid" data-product-id={activeSlide.laptop.id}>
+                  <div className="sf-hero-info">
+                    <div className="sf-deal-badges">
+                      <span className="sf-deal-tag">
+                        <Zap size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
+                        {activeSlide.laptop.badge || 'IN STOCK LAPTOP'}
+                      </span>
+                      {typeof activeSlide.laptop.stock === 'number' && (
+                        <span className="sf-deal-discount">
+                          <Tag size={11} style={{ display: 'inline', marginRight: '5px', verticalAlign: '-1px' }} />
+                          {activeSlide.laptop.stock > 0 ? `${activeSlide.laptop.stock} IN STOCK` : 'OUT OF STOCK'}
+                        </span>
+                      )}
+                    </div>
 
-                  <div className="sf-hero-actions">
-                    <AnimatedButton text={t('product.add_to_cart')} onClick={handleHeroAddToCart} />
-                    <AnimatedButton
-                      text="BUY NOW"
-                      className="outline-variant"
-                      onClick={handleHeroBuyNow}
+                    <h1 className="sf-hero-title font-heading">{activeSlide.laptop.title}</h1>
+                    {activeSlide.laptop.description && (
+                      <p className="sf-hero-subtitle">{activeSlide.laptop.description}</p>
+                    )}
+
+                    <div className="sf-hero-pricing">
+                      <span className="sf-hero-price">{formatPrice(activeSlide.laptop.price)}</span>
+                    </div>
+
+                    {extractSpecChips(activeSlide.laptop.specs).length > 0 && (
+                      <div className="sf-hero-specs">
+                        {extractSpecChips(activeSlide.laptop.specs).map((spec, idx) => (
+                          <span key={`${activeSlide.laptop.id}-spec-${idx}`} className="sf-spec-chip">
+                            {spec}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="sf-hero-actions">
+                      <AnimatedButton text={t('product.add_to_cart')} onClick={handleHeroAddToCart} />
+                      <AnimatedButton
+                        text="BUY NOW"
+                        className="outline-variant"
+                        onClick={handleHeroBuyNow}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="sf-hero-visual">
+                    <img
+                      ref={heroImgRef}
+                      src={activeSlide.laptop.src}
+                      alt={activeSlide.laptop.title}
+                      className="sf-hero-img"
                     />
                   </div>
                 </div>
+              )}
 
-                <div className="sf-hero-visual">
-                  <img
-                    ref={heroImgRef}
-                    src={activeLaptop.src}
-                    alt={activeLaptop.title}
-                    className="sf-hero-img"
-                  />
-                </div>
-              </div>
-
-              {heroLaptops.length > 1 && (
+              {heroSlides.length > 1 && (
                 <div className="sf-hero-footer">
                   <div className="sf-hero-thumbs">
-                    {heroLaptops.slice(0, 5).map((laptop, idx) => (
-                      <button
-                        type="button"
-                        key={laptop.id}
-                        className={`sf-hero-thumb ${idx === safeHeroIndex ? 'active' : ''}`}
-                        onClick={() => changeDeal(idx)}
-                      >
-                        <img src={laptop.src} alt={laptop.title} />
-                        <span className="sf-hero-thumb-label">{laptop.title}</span>
-                      </button>
-                    ))}
+                    {heroSlides.slice(0, 5).map((slide, idx) => {
+                      const slideId = slide.kind === 'deal' ? slide.deal.id : slide.laptop.id;
+                      const slideTitle = slide.kind === 'deal' ? slide.deal.title : slide.laptop.title;
+                      const slideImg = slide.kind === 'deal' ? slide.deal.image : slide.laptop.src;
+                      return (
+                        <button
+                          type="button"
+                          key={slideId}
+                          className={`sf-hero-thumb ${idx === safeHeroIndex ? 'active' : ''}`}
+                          onClick={() => changeDeal(idx)}
+                        >
+                          {slideImg && <img src={slideImg} alt={slideTitle} />}
+                          <span className="sf-hero-thumb-label">{slideTitle}</span>
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <div className="sf-hero-dots" role="tablist" aria-label="Inventory laptops">
-                    {heroLaptops.map((laptop, idx) => (
-                      <button
-                        type="button"
-                        key={laptop.id}
-                        role="tab"
-                        aria-selected={idx === safeHeroIndex}
-                        aria-label={`Show ${laptop.title}`}
-                        className={`sf-hero-dot ${idx === safeHeroIndex ? 'active' : ''}`}
-                        onClick={() => changeDeal(idx)}
-                      />
-                    ))}
+                  <div className="sf-hero-dots" role="tablist" aria-label="Featured deals and laptops">
+                    {heroSlides.map((slide, idx) => {
+                      const slideId = slide.kind === 'deal' ? slide.deal.id : slide.laptop.id;
+                      const slideTitle = slide.kind === 'deal' ? slide.deal.title : slide.laptop.title;
+                      return (
+                        <button
+                          type="button"
+                          key={slideId}
+                          role="tab"
+                          aria-selected={idx === safeHeroIndex}
+                          aria-label={`Show ${slideTitle}`}
+                          className={`sf-hero-dot ${idx === safeHeroIndex ? 'active' : ''}`}
+                          onClick={() => changeDeal(idx)}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -385,7 +471,7 @@ export default function Storefront() {
             <div className="sf-hero-grid" style={{ minHeight: '280px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', textAlign: 'center' }}>
               <h1 className="sf-hero-title font-heading">THE TSS COMPUTER STORE</h1>
               <p className="sf-hero-subtitle">
-                No laptops are currently listed in inventory. Browse our available categories below or check back soon.
+                No deals or laptops are currently listed in inventory. Browse our available categories below or check back soon.
               </p>
               <button type="button" className="sf-pill active" onClick={() => jumpToCategory('all')}>
                 Browse Inventory
@@ -396,6 +482,7 @@ export default function Storefront() {
       </section>
 
       {/* 3. AMAZON-STYLE 4-COLUMN CATEGORY & DEAL BOXES */}
+      {settings.showCategoryBoxes && (
       <section className="sf-bento-row sf-animate-in" aria-label="Featured deal categories">
         {/* Box 1: Shop by Category (2x2 Grid) */}
         <div className="sf-amazon-box">
@@ -521,9 +608,10 @@ export default function Storefront() {
           </Link>
         </div>
       </section>
+      )}
 
       {/* 4. TODAY'S DEALS HORIZONTAL RAIL */}
-      {todaysDeals.length > 0 && (
+      {settings.showTodaysDeals && todaysDeals.length > 0 && (
         <section className="sf-deals-rail-section sf-animate-in">
         <div className="sf-section-header">
           <h2 className="sf-section-heading font-heading">
@@ -664,7 +752,7 @@ export default function Storefront() {
         </section>
 
         {/* Store Info & Reviews */}
-        <StoreInfo />
+        {settings.showReviews && <StoreInfo />}
       </TracingBeam>
     </div>
   );

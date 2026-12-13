@@ -51,7 +51,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   const isGet = !options.method || options.method.toUpperCase() === 'GET';
   let finalEndpoint = endpoint;
-  if (isGet && endpoint.startsWith('/products')) {
+  if (isGet && (endpoint.startsWith('/products') || endpoint.startsWith('/settings'))) {
     const sep = endpoint.includes('?') ? '&' : '?';
     finalEndpoint = `${endpoint}${sep}_t=${Date.now()}`;
   }

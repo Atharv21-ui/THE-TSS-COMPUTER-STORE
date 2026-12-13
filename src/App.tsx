@@ -22,12 +22,14 @@ import { CartProvider } from './context/CartContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AdminEditProvider } from './context/AdminEditContext';
+import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import './App.css';
 
 function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
+        <SiteSettingsProvider>
         <AdminEditProvider>
         <CartProvider>
       <Routes>
@@ -53,6 +55,7 @@ function App() {
       </Routes>
       </CartProvider>
       </AdminEditProvider>
+      </SiteSettingsProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

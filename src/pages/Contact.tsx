@@ -5,9 +5,11 @@ import FloatingInput from '../components/FloatingInput';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../lib/api';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function Contact() {
   const { t } = useLanguage();
+  const { settings } = useSiteSettings();
   
   const [formData, setFormData] = useState({
     firstName: '',
@@ -102,7 +104,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Support & Technical Help</h4>
-              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>+91 97955-35285</p>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>{settings.contactPhone}</p>
             </div>
           </div>
 
@@ -112,7 +114,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>Sale's & AMC Taking Plan Help</h4>
-              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>+91 94541-84285</p>
+              <p className="text-muted" style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--card-text)' }}>{settings.salesPhone}</p>
             </div>
           </div>
 
@@ -122,7 +124,7 @@ export default function Contact() {
             </div>
             <div>
               <h4 className="font-heading" style={{ fontSize: '1.2rem', marginBottom: '4px' }}>THE TSS COMPUTER STORE</h4>
-              <p className="text-muted">B 6 Block, Shivpuri - Jhansi Rd,<br />Sangam Vihar, Jhansi, UP 284003</p>
+              <p className="text-muted">{settings.address}</p>
             </div>
           </div>
         </div>

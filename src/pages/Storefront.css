@@ -162,6 +162,12 @@
   min-height: 390px;
 }
 
+.sf-hero-grid.sf-hero-text-only {
+  grid-template-columns: 1fr;
+  min-height: 340px;
+  padding: 20px 0;
+}
+
 .sf-hero-info {
   display: flex;
   flex-direction: column;

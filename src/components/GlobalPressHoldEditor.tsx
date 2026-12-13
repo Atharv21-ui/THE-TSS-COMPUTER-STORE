@@ -3,17 +3,20 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, Eye, EyeOff, RotateCcw, Save, Settings, Upload, X } from 'lucide-react';
 import { isSafeImageUrl, useAdminEdit } from '../context/AdminEditContext';
 import type { ElementOverride } from '../context/AdminEditContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
+import type { HeroDealItem } from '../context/SiteSettingsContext';
 import { api } from '../lib/api';
 import './GlobalPressHoldEditor.css';
 
-const HOLD_DURATION_MS = 550;
-const MOVE_CANCEL_PX = 12;
+const HOLD_DURATION_MS = 10000; // 10 seconds hold to open quick-edit popup
+const MOVE_CANCEL_PX = 16;
 
 interface EditableTarget {
-  mode: 'product' | 'image' | 'text';
+  mode: 'product' | 'hero-deal' | 'image' | 'text';
   element: HTMLElement;
   key: string;
   productId?: string;
+  heroDealId?: string;
   initialText?: string;
   initialSrc?: string;
   initialAlt?: string;
@@ -25,6 +28,7 @@ interface ProductEditForm {
   title: string;
   price: string;
   badge: string;
+  category: string;
   description: string;
   stock: string;
   src: string;
@@ -61,11 +65,24 @@ function getStableElementPath(el: HTMLElement): string {
 function findEditableTarget(rawTarget: EventTarget | null, pathname: string): EditableTarget | null {
   if (!(rawTarget instanceof HTMLElement)) return null;
 
-  // Ignore clicks inside editor UI or form controls
   if (rawTarget.closest('[data-admin-editor-ui="true"]')) return null;
   if (rawTarget.closest('input, textarea, select')) return null;
 
-  // 1. Check if holding on an inventory product card
+  // 1. Check if holding on a Hero Deal banner
+  const heroDealEl = rawTarget.closest('[data-hero-deal-id]') as HTMLElement | null;
+  if (heroDealEl) {
+    const heroDealId = heroDealEl.getAttribute('data-hero-deal-id') || '';
+    if (heroDealId) {
+      return {
+        mode: 'hero-deal',
+        element: heroDealEl,
+        key: `hero-deal:${heroDealId}`,
+        heroDealId,
+      };
+    }
+  }
+
+  // 2. Check if holding on an inventory product card or hero laptop
   const productEl = rawTarget.closest('[data-product-id]') as HTMLElement | null;
   if (productEl) {
     const productId = productEl.getAttribute('data-product-id') || '';
@@ -79,7 +96,7 @@ function findEditableTarget(rawTarget: EventTarget | null, pathname: string): Ed
     }
   }
 
-  // 2. Check if holding on an image (or wrapper containing an image directly)
+  // 3. Check if holding on an image
   let imgEl: HTMLImageElement | null =
     rawTarget.tagName === 'IMG' ? (rawTarget as HTMLImageElement) : null;
   if (!imgEl && rawTarget.children.length === 1 && rawTarget.children[0].tagName === 'IMG') {
@@ -97,7 +114,7 @@ function findEditableTarget(rawTarget: EventTarget | null, pathname: string): Ed
     };
   }
 
-  // 3. Find closest text-bearing element
+  // 4. Find closest text-bearing element
   let el: HTMLElement | null = rawTarget;
   const textTags = new Set([
     'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'SPAN', 'A', 'BUTTON', 'LI', 'LABEL', 'STRONG', 'DIV'
@@ -131,6 +148,7 @@ function findEditableTarget(rawTarget: EventTarget | null, pathname: string): Ed
 
 export const GlobalPressHoldEditor: React.FC = () => {
   const { isAdmin, editModeEnabled, overrides, saveOverride, removeOverride } = useAdminEdit();
+  const { settings, refreshSettings } = useSiteSettings();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -139,6 +157,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
     x: number;
     y: number;
     progress: number;
+    secondsLeft: number;
     triggered: boolean;
     label: string;
   }>({
@@ -146,8 +165,9 @@ export const GlobalPressHoldEditor: React.FC = () => {
     x: 0,
     y: 0,
     progress: 0,
+    secondsLeft: 10,
     triggered: false,
-    label: 'HOLDING TO EDIT...',
+    label: 'HOLD 10s TO EDIT...',
   });
 
   const [editingTarget, setEditingTarget] = useState<EditableTarget | null>(null);
@@ -157,7 +177,11 @@ export const GlobalPressHoldEditor: React.FC = () => {
   const [isHidden, setIsHidden] = useState(false);
 
   const [productForm, setProductForm] = useState<ProductEditForm | null>(null);
-  const [loadingProduct, setLoadingProduct] = useState(false);
+  const [productImageFile, setProductImageFile] = useState<File | null>(null);
+  const [heroDealForm, setHeroDealForm] = useState<HeroDealItem | null>(null);
+  const [uploadingDealPhoto, setUploadingDealPhoto] = useState(false);
+
+  const [loadingItem, setLoadingItem] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -166,7 +190,6 @@ export const GlobalPressHoldEditor: React.FC = () => {
   const startPosRef = useRef<{ x: number; y: number } | null>(null);
   const suppressNextClickRef = useRef(false);
 
-  // Add subtle body class when admin edit mode is active
   useEffect(() => {
     if (isAdmin && editModeEnabled) {
       document.body.classList.add('tss-admin-edit-mode');
@@ -176,7 +199,6 @@ export const GlobalPressHoldEditor: React.FC = () => {
     return () => document.body.classList.remove('tss-admin-edit-mode');
   }, [isAdmin, editModeEnabled]);
 
-  // Apply saved DOM overrides for the current route safely (no innerHTML)
   const applyOverridesForRoute = useCallback(() => {
     const pathname = location.pathname;
     const entries = Object.values(overrides).filter((o) => o.pathname === pathname);
@@ -255,6 +277,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
   const openEditorForTarget = useCallback(
     async (target: EditableTarget) => {
       setErrorMsg('');
+      setProductImageFile(null);
       setEditingTarget(target);
 
       const existing = overrides[target.key];
@@ -266,8 +289,15 @@ export const GlobalPressHoldEditor: React.FC = () => {
         setImageUrl(existing?.value ?? target.initialSrc ?? '');
         setImageAlt(existing?.alt ?? target.initialAlt ?? '');
         setIsHidden(Boolean(existing?.hidden ?? target.initialHidden));
+      } else if (target.mode === 'hero-deal' && target.heroDealId) {
+        const found = settings.deals.find((d) => d.id === target.heroDealId);
+        if (found) {
+          setHeroDealForm({ ...found });
+        } else {
+          setErrorMsg('Could not find this hero deal in site settings.');
+        }
       } else if (target.mode === 'product' && target.productId) {
-        setLoadingProduct(true);
+        setLoadingItem(true);
         setProductForm(null);
         try {
           const data: any = await api.get(`/products/${encodeURIComponent(target.productId)}`);
@@ -276,6 +306,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
             title: data.title || '',
             price: data.price || '',
             badge: data.badge || '',
+            category: (data.category || 'laptops').toLowerCase(),
             description: data.description || '',
             stock: String(data.stock ?? 0),
             src: data.src || '',
@@ -283,14 +314,14 @@ export const GlobalPressHoldEditor: React.FC = () => {
         } catch (err: any) {
           setErrorMsg(err?.message || 'Could not load product from inventory.');
         } finally {
-          setLoadingProduct(false);
+          setLoadingItem(false);
         }
       }
     },
-    [overrides]
+    [overrides, settings.deals]
   );
 
-  // Global press-and-hold listener for admins
+  // Global 10-second tap-and-hold listener for admins
   useEffect(() => {
     if (!isAdmin || !editModeEnabled) return;
 
@@ -304,7 +335,9 @@ export const GlobalPressHoldEditor: React.FC = () => {
         progressRef.current = null;
       }
       startPosRef.current = null;
-      setHoldState((prev) => (prev.active ? { ...prev, active: false, progress: 0, triggered: false } : prev));
+      setHoldState((prev) =>
+        prev.active ? { ...prev, active: false, progress: 0, secondsLeft: 10, triggered: false } : prev
+      );
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -316,26 +349,36 @@ export const GlobalPressHoldEditor: React.FC = () => {
 
       startPosRef.current = { x: e.clientX, y: e.clientY };
       const startTime = Date.now();
-      const label =
-        target.mode === 'product'
-          ? 'HOLDING TO EDIT PRODUCT...'
+      const targetName =
+        target.mode === 'hero-deal'
+          ? 'HERO DEAL'
+          : target.mode === 'product'
+          ? 'PRODUCT'
           : target.mode === 'image'
-          ? 'HOLDING TO EDIT PHOTO...'
-          : 'HOLDING TO EDIT TEXT...';
+          ? 'PHOTO'
+          : 'TEXT';
 
       setHoldState({
         active: true,
         x: e.clientX,
         y: e.clientY,
         progress: 0,
+        secondsLeft: Math.ceil(HOLD_DURATION_MS / 1000),
         triggered: false,
-        label,
+        label: `HOLD TO EDIT ${targetName} (10s)`,
       });
 
       progressRef.current = window.setInterval(() => {
-        const pct = Math.min(100, Math.round(((Date.now() - startTime) / HOLD_DURATION_MS) * 100));
-        setHoldState((prev) => ({ ...prev, progress: pct }));
-      }, 20);
+        const elapsed = Date.now() - startTime;
+        const pct = Math.min(100, Math.round((elapsed / HOLD_DURATION_MS) * 100));
+        const secs = Math.max(0, Math.ceil((HOLD_DURATION_MS - elapsed) / 1000));
+        setHoldState((prev) => ({
+          ...prev,
+          progress: pct,
+          secondsLeft: secs,
+          label: secs > 0 ? `HOLD TO EDIT ${targetName} (${secs}s)` : `OPENING ${targetName} EDITOR...`,
+        }));
+      }, 60);
 
       timerRef.current = window.setTimeout(() => {
         if (progressRef.current) {
@@ -345,7 +388,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
         suppressNextClickRef.current = true;
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
           try {
-            navigator.vibrate(45);
+            navigator.vibrate(60);
           } catch {
             // ignore
           }
@@ -353,14 +396,15 @@ export const GlobalPressHoldEditor: React.FC = () => {
         setHoldState((prev) => ({
           ...prev,
           progress: 100,
+          secondsLeft: 0,
           triggered: true,
-          label: 'OPENING EDITOR...',
+          label: `OPENING ${targetName} POPUP...`,
         }));
 
         window.setTimeout(() => {
           setHoldState((prev) => ({ ...prev, active: false, progress: 0, triggered: false }));
           openEditorForTarget(target);
-        }, 200);
+        }, 220);
       }, HOLD_DURATION_MS);
     };
 
@@ -498,13 +542,51 @@ export const GlobalPressHoldEditor: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  const handleUploadHeroDealPhoto = async (file: File) => {
+    try {
+      setUploadingDealPhoto(true);
+      const fd = new FormData();
+      fd.append('image', file);
+      const res: any = await api.post('/settings/upload-deal-image', fd);
+      if (res?.url && heroDealForm) {
+        setHeroDealForm({ ...heroDealForm, image: res.url });
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to upload deal image.');
+    } finally {
+      setUploadingDealPhoto(false);
+    }
+  };
+
+  const handleSaveHeroDeal = async () => {
+    if (!heroDealForm) return;
+    if (!heroDealForm.title.trim()) {
+      setErrorMsg('Deal headline is required.');
+      return;
+    }
+    setSaving(true);
+    setErrorMsg('');
+    try {
+      const updatedDeals = settings.deals.map((d) =>
+        d.id === heroDealForm.id ? heroDealForm : d
+      );
+      await api.put('/settings', { deals: updatedDeals });
+      await refreshSettings();
+      setEditingTarget(null);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to update hero deal.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSaveProduct = async () => {
     if (!productForm) return;
     if (!productForm.title.trim() || !productForm.price.trim()) {
       setErrorMsg('Title and price are required.');
       return;
     }
-    if (productForm.src && !isSafeImageUrl(productForm.src)) {
+    if (!productImageFile && productForm.src && !isSafeImageUrl(productForm.src)) {
       setErrorMsg('Image URL must start with https://, http://, or /.');
       return;
     }
@@ -512,14 +594,30 @@ export const GlobalPressHoldEditor: React.FC = () => {
     setSaving(true);
     setErrorMsg('');
     try {
-      await api.put(`/products/${encodeURIComponent(productForm.id)}`, {
-        title: productForm.title.trim(),
-        price: productForm.price.trim(),
-        badge: productForm.badge.trim(),
-        description: productForm.description.trim(),
-        stock: Math.max(0, parseInt(productForm.stock, 10) || 0),
-        src: productForm.src.trim(),
-      });
+      let payload: FormData | Record<string, any>;
+      if (productImageFile) {
+        const fd = new FormData();
+        fd.append('title', productForm.title.trim());
+        fd.append('price', productForm.price.trim());
+        fd.append('badge', productForm.badge.trim());
+        fd.append('category', productForm.category);
+        fd.append('description', productForm.description.trim());
+        fd.append('stock', String(Math.max(0, parseInt(productForm.stock, 10) || 0)));
+        fd.append('image', productImageFile);
+        payload = fd;
+      } else {
+        payload = {
+          title: productForm.title.trim(),
+          price: productForm.price.trim(),
+          badge: productForm.badge.trim(),
+          category: productForm.category,
+          description: productForm.description.trim(),
+          stock: Math.max(0, parseInt(productForm.stock, 10) || 0),
+          src: productForm.src.trim(),
+        };
+      }
+
+      await api.put(`/products/${encodeURIComponent(productForm.id)}`, payload);
       setEditingTarget(null);
       window.location.reload();
     } catch (err: any) {
@@ -536,7 +634,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
 
   return (
     <>
-      {/* 1. Live Press-and-Hold Progress Ring */}
+      {/* 1. Live 10-Second Press-and-Hold Countdown Ring */}
       {holdState.active && (
         <div
           data-admin-editor-ui="true"
@@ -545,14 +643,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
         >
           <div className="tss-hold-ring">
             <svg viewBox="0 0 64 64">
-              <circle
-                cx="32"
-                cy="32"
-                r="29"
-                fill="none"
-                stroke="rgba(255,255,255,0.12)"
-                strokeWidth="3"
-              />
+              <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="3" />
               <circle
                 cx="32"
                 cy="32"
@@ -566,14 +657,14 @@ export const GlobalPressHoldEditor: React.FC = () => {
               />
             </svg>
             <span className="tss-hold-pct">
-              {holdState.triggered ? <Check size={20} color="#00ff88" /> : `${holdState.progress}%`}
+              {holdState.triggered ? <Check size={20} color="#00ff88" /> : `${holdState.secondsLeft}s`}
             </span>
           </div>
           <span className="tss-hold-label">{holdState.label}</span>
         </div>
       )}
 
-      {/* 2. Quick-Edit Modal */}
+      {/* 2. Quick-Edit Popup Modal */}
       {editingTarget && (
         <div
           data-admin-editor-ui="true"
@@ -584,13 +675,15 @@ export const GlobalPressHoldEditor: React.FC = () => {
             <div className="tss-edit-header">
               <div className="tss-edit-title-wrap">
                 <span className="tss-edit-badge">
-                  {editingTarget.mode === 'product'
+                  {editingTarget.mode === 'hero-deal'
+                    ? 'HERO DEAL'
+                    : editingTarget.mode === 'product'
                     ? 'INVENTORY PRODUCT'
                     : editingTarget.mode === 'image'
                     ? 'LIVE PHOTO'
                     : 'LIVE TEXT'}
                 </span>
-                <h3 className="tss-edit-heading">Quick Editor</h3>
+                <h3 className="tss-edit-heading">Quick Popup Editor</h3>
               </div>
               <button
                 type="button"
@@ -604,6 +697,109 @@ export const GlobalPressHoldEditor: React.FC = () => {
 
             <div className="tss-edit-body">
               {errorMsg && <div className="tss-edit-error">{errorMsg}</div>}
+
+              {/* HERO DEAL QUICK EDITOR */}
+              {editingTarget.mode === 'hero-deal' && heroDealForm && (
+                <>
+                  {heroDealForm.image && isSafeImageUrl(heroDealForm.image) && (
+                    <div className="tss-edit-preview">
+                      <img src={heroDealForm.image} alt={heroDealForm.title} />
+                    </div>
+                  )}
+                  <div className="tss-edit-row-2">
+                    <div className="tss-edit-field">
+                      <label>Offer Tag</label>
+                      <input
+                        type="text"
+                        className="tss-edit-input"
+                        value={heroDealForm.tag}
+                        onChange={(e) => setHeroDealForm({ ...heroDealForm, tag: e.target.value })}
+                      />
+                    </div>
+                    <div className="tss-edit-field">
+                      <label>Discount Badge</label>
+                      <input
+                        type="text"
+                        className="tss-edit-input"
+                        value={heroDealForm.badge || ''}
+                        onChange={(e) => setHeroDealForm({ ...heroDealForm, badge: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="tss-edit-field">
+                    <label>Deal Headline</label>
+                    <input
+                      type="text"
+                      className="tss-edit-input"
+                      value={heroDealForm.title}
+                      onChange={(e) => setHeroDealForm({ ...heroDealForm, title: e.target.value })}
+                    />
+                  </div>
+                  <div className="tss-edit-field">
+                    <label>Deal Subtitle</label>
+                    <textarea
+                      rows={3}
+                      className="tss-edit-textarea"
+                      value={heroDealForm.subtitle}
+                      onChange={(e) => setHeroDealForm({ ...heroDealForm, subtitle: e.target.value })}
+                    />
+                  </div>
+                  <div className="tss-edit-row-2">
+                    <div className="tss-edit-field">
+                      <label>Price / Highlight</label>
+                      <input
+                        type="text"
+                        className="tss-edit-input"
+                        value={heroDealForm.price || ''}
+                        onChange={(e) => setHeroDealForm({ ...heroDealForm, price: e.target.value })}
+                      />
+                    </div>
+                    <div className="tss-edit-field">
+                      <label>Button Text</label>
+                      <input
+                        type="text"
+                        className="tss-edit-input"
+                        value={heroDealForm.ctaText || ''}
+                        onChange={(e) => setHeroDealForm({ ...heroDealForm, ctaText: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="tss-edit-field">
+                    <label>Optional Banner Image URL (leave blank for text-only deal)</label>
+                    <input
+                      type="text"
+                      className="tss-edit-input"
+                      value={heroDealForm.image || ''}
+                      onChange={(e) => setHeroDealForm({ ...heroDealForm, image: e.target.value })}
+                      placeholder="https://... or leave blank"
+                    />
+                  </div>
+                  <div className="tss-edit-btn-group">
+                    <label className="tss-edit-btn" style={{ cursor: 'pointer' }}>
+                      <Upload size={13} />
+                      {uploadingDealPhoto ? 'Uploading...' : 'Upload Deal Image'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleUploadHeroDealPhoto(file);
+                        }}
+                      />
+                    </label>
+                    {heroDealForm.image && (
+                      <button
+                        type="button"
+                        className="tss-edit-btn danger"
+                        onClick={() => setHeroDealForm({ ...heroDealForm, image: '' })}
+                      >
+                        Use Text Only
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
 
               {/* TEXT EDITOR */}
               {editingTarget.mode === 'text' && (
@@ -686,7 +882,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
               {/* PRODUCT EDITOR */}
               {editingTarget.mode === 'product' && (
                 <>
-                  {loadingProduct ? (
+                  {loadingItem ? (
                     <div className="font-heading text-xs tracking-widest text-center py-8 opacity-70">
                       LOADING INVENTORY ITEM...
                     </div>
@@ -736,17 +932,38 @@ export const GlobalPressHoldEditor: React.FC = () => {
                           />
                         </div>
                       </div>
-                      <div className="tss-edit-field">
-                        <label htmlFor="tss-prod-badge">Badge</label>
-                        <input
-                          id="tss-prod-badge"
-                          type="text"
-                          className="tss-edit-input"
-                          value={productForm.badge}
-                          onChange={(e) =>
-                            setProductForm({ ...productForm, badge: e.target.value })
-                          }
-                        />
+                      <div className="tss-edit-row-2">
+                        <div className="tss-edit-field">
+                          <label htmlFor="tss-prod-badge">Badge</label>
+                          <input
+                            id="tss-prod-badge"
+                            type="text"
+                            className="tss-edit-input"
+                            value={productForm.badge}
+                            onChange={(e) =>
+                              setProductForm({ ...productForm, badge: e.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="tss-edit-field">
+                          <label htmlFor="tss-prod-cat">Category</label>
+                          <select
+                            id="tss-prod-cat"
+                            className="tss-edit-input"
+                            value={productForm.category}
+                            onChange={(e) =>
+                              setProductForm({ ...productForm, category: e.target.value })
+                            }
+                          >
+                            <option value="laptops">Laptops</option>
+                            <option value="desktops">Desktops</option>
+                            <option value="printers">Printers</option>
+                            <option value="led-tv">LED TV</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="refurbished">Refurbished</option>
+                            <option value="services">Services</option>
+                          </select>
+                        </div>
                       </div>
                       <div className="tss-edit-field">
                         <label htmlFor="tss-prod-src">Image URL</label>
@@ -759,6 +976,21 @@ export const GlobalPressHoldEditor: React.FC = () => {
                             setProductForm({ ...productForm, src: e.target.value })
                           }
                         />
+                      </div>
+                      <div className="tss-edit-btn-group">
+                        <label className="tss-edit-btn" style={{ cursor: 'pointer' }}>
+                          <Upload size={13} />
+                          {productImageFile ? productImageFile.name : 'Upload New Photo'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            style={{ display: 'none' }}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) setProductImageFile(file);
+                            }}
+                          />
+                        </label>
                       </div>
                       <div className="tss-edit-field">
                         <label htmlFor="tss-prod-desc">Description</label>
@@ -780,7 +1012,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
 
             <div className="tss-edit-footer">
               <div className="tss-edit-btn-group">
-                {editingTarget.mode !== 'product' ? (
+                {editingTarget.mode === 'text' || editingTarget.mode === 'image' ? (
                   <button type="button" className="tss-edit-btn danger" onClick={handleResetElement}>
                     <RotateCcw size={13} />
                     Reset Default
@@ -795,7 +1027,7 @@ export const GlobalPressHoldEditor: React.FC = () => {
                     }}
                   >
                     <Settings size={13} />
-                    Open Admin CMS
+                    Open Admin Panel
                   </button>
                 )}
               </div>
@@ -811,9 +1043,11 @@ export const GlobalPressHoldEditor: React.FC = () => {
                 <button
                   type="button"
                   className="tss-edit-btn primary"
-                  disabled={saving || loadingProduct}
+                  disabled={saving || loadingItem || uploadingDealPhoto}
                   onClick={
-                    editingTarget.mode === 'product'
+                    editingTarget.mode === 'hero-deal'
+                      ? handleSaveHeroDeal
+                      : editingTarget.mode === 'product'
                       ? handleSaveProduct
                       : editingTarget.mode === 'image'
                       ? handleSaveImage

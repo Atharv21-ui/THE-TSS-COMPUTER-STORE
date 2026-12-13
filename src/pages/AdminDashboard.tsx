@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import FloatingInput from '../components/FloatingInput';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
+import type { HeroDealItem } from '../context/SiteSettingsContext';
 import { downloadInvoiceDOCX, downloadInvoicePDF } from '../lib/invoiceGenerator';
 import { auth, db } from '../config/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -105,12 +107,63 @@ interface ContactMessage {
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { formatPrice, t } = useLanguage();
+  const { settings, refreshSettings } = useSiteSettings();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [users, setUsers] = useState<IUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'inventory' | 'add' | 'customers' | 'messages'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'orders' | 'products' | 'inventory' | 'add' | 'customers' | 'messages' | 'settings'>('overview');
   const [timeframe, setTimeframe] = useState<'24h' | '7d' | '30d' | '12m'>('30d');
+
+  // Store Settings & Hero Deals State
+  const [storeName, setStoreName] = useState('');
+  const [storeTagline, setStoreTagline] = useState('');
+  const [supportEmail, setSupportEmail] = useState('');
+  const [storeTimings, setStoreTimings] = useState('');
+  const [weeklyOff, setWeeklyOff] = useState('');
+  const [accentColor, setAccentColor] = useState('#00ccff');
+  const [announcementEnabled, setAnnouncementEnabled] = useState(false);
+  const [announcementText, setAnnouncementText] = useState('');
+  const [showStorePickup, setShowStorePickup] = useState(true);
+  const [showCategoryBoxes, setShowCategoryBoxes] = useState(true);
+  const [showTodaysDeals, setShowTodaysDeals] = useState(true);
+  const [showReviews, setShowReviews] = useState(true);
+  const [showFloatingHelpline, setShowFloatingHelpline] = useState(true);
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [storeAddress, setStoreAddress] = useState('');
+  const [storeContactPhone, setStoreContactPhone] = useState('');
+  const [storeWhatsapp, setStoreWhatsapp] = useState('');
+  const [storeSalesPhone, setStoreSalesPhone] = useState('');
+  const [heroDeals, setHeroDeals] = useState<HeroDealItem[]>([]);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsFeedback, setSettingsFeedback] = useState('');
+  const [uploadingDealIdx, setUploadingDealIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setStoreName(settings.storeName || '');
+    setStoreTagline(settings.storeTagline || '');
+    setSupportEmail(settings.supportEmail || '');
+    setStoreTimings(settings.storeTimings || '');
+    setWeeklyOff(settings.weeklyOff || '');
+    setAccentColor(settings.accentColor || '#00ccff');
+    setAnnouncementEnabled(Boolean(settings.announcementEnabled));
+    setAnnouncementText(settings.announcementText || '');
+    setShowStorePickup(settings.showStorePickup !== false);
+    setShowCategoryBoxes(settings.showCategoryBoxes !== false);
+    setShowTodaysDeals(settings.showTodaysDeals !== false);
+    setShowReviews(settings.showReviews !== false);
+    setShowFloatingHelpline(settings.showFloatingHelpline !== false);
+    setInstagramUrl(settings.instagramUrl || '');
+    setYoutubeUrl(settings.youtubeUrl || '');
+    setWebsiteUrl(settings.websiteUrl || '');
+    setStoreAddress(settings.address || '');
+    setStoreContactPhone(settings.contactPhone || '');
+    setStoreWhatsapp(settings.whatsappNumber || '');
+    setStoreSalesPhone(settings.salesPhone || '');
+    setHeroDeals(Array.isArray(settings.deals) ? settings.deals : []);
+  }, [settings]);
 
   // Form State
   const [title, setTitle] = useState('');
@@ -437,6 +490,86 @@ export default function AdminDashboard() {
     setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: nextStatus } : o));
   };
 
+  const handleAddHeroDeal = () => {
+    setHeroDeals(prev => [
+      {
+        id: `deal-${Date.now()}`,
+        tag: 'SPECIAL OFFER',
+        title: '',
+        subtitle: '',
+        badge: 'LIMITED TIME',
+        price: '',
+        image: '',
+        ctaText: 'SHOP NOW',
+        ctaLink: '/laptops',
+        active: true,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleUpdateDealField = (idx: number, field: keyof HeroDealItem, value: string | boolean) => {
+    setHeroDeals(prev => prev.map((d, i) => (i === idx ? { ...d, [field]: value } : d)));
+  };
+
+  const handleRemoveDeal = (idx: number) => {
+    setHeroDeals(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleDealImageUpload = async (idx: number, file: File) => {
+    try {
+      setUploadingDealIdx(idx);
+      const fd = new FormData();
+      fd.append('image', file);
+      const res: any = await api.post('/settings/upload-deal-image', fd);
+      if (res?.url) {
+        handleUpdateDealField(idx, 'image', res.url);
+      }
+    } catch (err: any) {
+      setSettingsFeedback(err?.message || 'Image upload failed');
+    } finally {
+      setUploadingDealIdx(null);
+    }
+  };
+
+  const handleSaveSiteSettings = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setSavingSettings(true);
+    setSettingsFeedback('');
+    try {
+      await api.put('/settings', {
+        storeName,
+        storeTagline,
+        supportEmail,
+        storeTimings,
+        weeklyOff,
+        accentColor,
+        announcementEnabled,
+        announcementText,
+        showStorePickup,
+        showCategoryBoxes,
+        showTodaysDeals,
+        showReviews,
+        showFloatingHelpline,
+        instagramUrl,
+        youtubeUrl,
+        websiteUrl,
+        address: storeAddress,
+        contactPhone: storeContactPhone,
+        whatsappNumber: storeWhatsapp,
+        salesPhone: storeSalesPhone,
+        deals: heroDeals,
+      });
+      await refreshSettings();
+      setSettingsFeedback('All site settings & hero deals saved live!');
+      window.setTimeout(() => setSettingsFeedback(''), 4000);
+    } catch (err: any) {
+      setSettingsFeedback(err?.message || 'Failed to save settings');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const handleToggleBan = async (id: string, currentStatus?: boolean) => {
     if (!window.confirm(`Are you sure you want to ${currentStatus ? 'unban' : 'ban'} this user?`)) return;
     try {
@@ -559,6 +692,13 @@ export default function AdminDashboard() {
             >
               <Users className="w-3.5 h-3.5" />
               CUSTOMERS
+            </button>
+            <button 
+              onClick={() => { resetForm(); setActiveTab('settings'); }}
+              className={`flex-1 lg:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-xs font-heading font-semibold tracking-wider transition-all duration-300 ${activeTab === 'settings' ? 'bg-zinc-900 text-[#00ccff] shadow-[0_2px_10px_rgba(0,204,255,0.1)] border border-zinc-800' : 'text-zinc-400 hover:text-zinc-200'}`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              STORE &amp; DEALS
             </button>
             <button 
               onClick={() => { resetForm(); setActiveTab('add'); }}
@@ -1674,6 +1814,386 @@ export default function AdminDashboard() {
                 </button>
               </div>
             </form>
+          </div>
+        )}
+
+        {/* Tab: Store Settings & Hero Deals */}
+        {activeTab === 'settings' && (
+          <div className="space-y-8">
+            {settingsFeedback && (
+              <div className="p-4 rounded-xl bg-[#00ccff]/10 border border-[#00ccff]/30 text-[#00ccff] text-xs font-heading font-bold tracking-wider">
+                {settingsFeedback}
+              </div>
+            )}
+
+            {/* 1. Store Contact & Address */}
+            <form onSubmit={handleSaveSiteSettings} className="bg-zinc-950/50 border border-zinc-900 rounded-2xl p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-900 pb-4">
+                <div>
+                  <h2 className="font-heading text-xl text-white tracking-wide">STORE ADDRESS &amp; CONTACT NUMBERS</h2>
+                  <p className="text-zinc-500 text-xs mt-1">Changes update live across the Footer, Helpline Bar, Store Info, and Contact page.</p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="flex items-center gap-2 px-6 py-2.5 bg-[#00ccff] text-black font-heading text-xs font-bold tracking-wider rounded-xl hover:opacity-90 disabled:opacity-50"
+                >
+                  <Check className="w-4 h-4" />
+                  {savingSettings ? 'SAVING...' : 'SAVE ALL CHANGES'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Support / Contact Number</label>
+                  <input
+                    type="text"
+                    value={storeContactPhone}
+                    onChange={(e) => setStoreContactPhone(e.target.value)}
+                    placeholder="+91 97955-35285"
+                    className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">WhatsApp Number (digits with 91)</label>
+                  <input
+                    type="text"
+                    value={storeWhatsapp}
+                    onChange={(e) => setStoreWhatsapp(e.target.value)}
+                    placeholder="919795535285"
+                    className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Sales &amp; AMC Number</label>
+                  <input
+                    type="text"
+                    value={storeSalesPhone}
+                    onChange={(e) => setStoreSalesPhone(e.target.value)}
+                    placeholder="+91 94541-84285"
+                    className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Store Address</label>
+                <textarea
+                  rows={2}
+                  value={storeAddress}
+                  onChange={(e) => setStoreAddress(e.target.value)}
+                  placeholder="B 6 Block, Shivpuri - Jhansi Rd, Sangam Vihar, Jhansi, UP 284003"
+                  className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                />
+              </div>
+
+              {/* Brand Identity & Store Hours */}
+              <div className="pt-4 border-t border-zinc-900 space-y-5">
+                <h3 className="font-heading text-sm text-[#00ccff] tracking-wider uppercase">BRAND IDENTITY &amp; STORE HOURS</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Store Display Name</label>
+                    <input
+                      type="text"
+                      value={storeName}
+                      onChange={(e) => setStoreName(e.target.value)}
+                      className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Support Email</label>
+                    <input
+                      type="email"
+                      value={supportEmail}
+                      onChange={(e) => setSupportEmail(e.target.value)}
+                      className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Opening Timings</label>
+                    <input
+                      type="text"
+                      value={storeTimings}
+                      onChange={(e) => setStoreTimings(e.target.value)}
+                      placeholder="10:00 AM – 8:00 PM"
+                      className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Weekly Off Day</label>
+                    <input
+                      type="text"
+                      value={weeklyOff}
+                      onChange={(e) => setWeeklyOff(e.target.value)}
+                      placeholder="Saturday"
+                      className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Footer Store Tagline / Description</label>
+                  <textarea
+                    rows={2}
+                    value={storeTagline}
+                    onChange={(e) => setStoreTagline(e.target.value)}
+                    className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                  />
+                </div>
+              </div>
+
+              {/* Theme Accent Color & Announcement Banner */}
+              <div className="pt-4 border-t border-zinc-900 space-y-5">
+                <h3 className="font-heading text-sm text-[#00ccff] tracking-wider uppercase">THEME ACCENT &amp; TOP ANNOUNCEMENT BAR</h3>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs text-zinc-400">Brand Accent:</span>
+                  {['#00ccff', '#ff0000', '#00ff88', '#ff3300', '#ffaa00', '#a855f7'].map((hex) => (
+                    <button
+                      type="button"
+                      key={hex}
+                      onClick={() => setAccentColor(hex)}
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        background: hex,
+                        border: accentColor === hex ? '3px solid #ffffff' : '1px solid rgba(255,255,255,0.2)',
+                      }}
+                      title={hex}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={accentColor}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    className="w-9 h-8 bg-transparent border border-zinc-700 rounded cursor-pointer"
+                  />
+                  <span className="font-mono text-xs text-zinc-400">{accentColor}</span>
+                </div>
+
+                <div className="space-y-3">
+                  <label className="flex items-center gap-2.5 text-xs text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={announcementEnabled}
+                      onChange={(e) => setAnnouncementEnabled(e.target.checked)}
+                      className="accent-[#00ccff] w-4 h-4"
+                    />
+                    Enable Top Site Announcement Strip
+                  </label>
+                  <input
+                    type="text"
+                    value={announcementText}
+                    onChange={(e) => setAnnouncementText(e.target.value)}
+                    placeholder="Announcement message shown at top of the site..."
+                    className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]"
+                  />
+                </div>
+              </div>
+
+              {/* Homepage Section Visibility Toggles */}
+              <div className="pt-4 border-t border-zinc-900 space-y-4">
+                <h3 className="font-heading text-sm text-[#00ccff] tracking-wider uppercase">STOREFRONT SECTION VISIBILITY</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-200 cursor-pointer">
+                    <input type="checkbox" checked={showStorePickup} onChange={(e) => setShowStorePickup(e.target.checked)} className="accent-[#00ccff]" />
+                    Show Store Pickup Badge
+                  </label>
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-200 cursor-pointer">
+                    <input type="checkbox" checked={showCategoryBoxes} onChange={(e) => setShowCategoryBoxes(e.target.checked)} className="accent-[#00ccff]" />
+                    Show 4-Column Category Boxes
+                  </label>
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-200 cursor-pointer">
+                    <input type="checkbox" checked={showTodaysDeals} onChange={(e) => setShowTodaysDeals(e.target.checked)} className="accent-[#00ccff]" />
+                    Show Today&apos;s Deals Rail
+                  </label>
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-200 cursor-pointer">
+                    <input type="checkbox" checked={showReviews} onChange={(e) => setShowReviews(e.target.checked)} className="accent-[#00ccff]" />
+                    Show Store Info &amp; Reviews
+                  </label>
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-200 cursor-pointer">
+                    <input type="checkbox" checked={showFloatingHelpline} onChange={(e) => setShowFloatingHelpline(e.target.checked)} className="accent-[#00ccff]" />
+                    Show Floating Helpline Bar
+                  </label>
+                </div>
+              </div>
+
+              {/* Social Links */}
+              <div className="pt-4 border-t border-zinc-900 space-y-4">
+                <h3 className="font-heading text-sm text-[#00ccff] tracking-wider uppercase">SOCIAL &amp; WEBSITE LINKS</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Website URL</label>
+                    <input type="text" value={websiteUrl} onChange={(e) => setWebsiteUrl(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">Instagram URL</label>
+                    <input type="text" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] text-zinc-400 font-heading font-bold tracking-wider uppercase">YouTube URL</label>
+                    <input type="text" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#00ccff]" />
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            {/* 2. Hero Deals / Offers Manager */}
+            <div className="bg-zinc-950/50 border border-zinc-900 rounded-2xl p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-900 pb-4">
+                <div>
+                  <h2 className="font-heading text-xl text-white tracking-wide">HOMEPAGE HERO DEALS &amp; OFFERS</h2>
+                  <p className="text-zinc-500 text-xs mt-1">
+                    Add an image URL/upload to show a PNG banner in the hero, or leave the image blank to display a clean text-only offer.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleAddHeroDeal}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-zinc-900 border border-[#00ccff]/40 text-[#00ccff] font-heading text-xs font-bold tracking-wider rounded-xl hover:bg-[#00ccff]/10"
+                  >
+                    <Plus className="w-4 h-4" />
+                    ADD NEW DEAL
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingSettings}
+                    onClick={() => handleSaveSiteSettings()}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-[#00ccff] text-black font-heading text-xs font-bold tracking-wider rounded-xl hover:opacity-90 disabled:opacity-50"
+                  >
+                    <Check className="w-4 h-4" />
+                    {savingSettings ? 'SAVING...' : 'SAVE DEALS'}
+                  </button>
+                </div>
+              </div>
+
+              {heroDeals.length === 0 ? (
+                <div className="text-center py-10 text-zinc-500 text-xs font-heading tracking-widest">
+                  NO HERO DEALS CONFIGURED. CLICK &quot;ADD NEW DEAL&quot; TO CREATE ONE.
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {heroDeals.map((deal, idx) => (
+                    <div key={deal.id || idx} className="p-5 rounded-2xl bg-zinc-900/40 border border-zinc-800 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-[11px] font-heading font-bold text-[#00ccff] tracking-wider uppercase">
+                          DEAL #{idx + 1} {deal.image ? '• IMAGE + TEXT BANNER' : '• TEXT-ONLY BANNER'}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={deal.active !== false}
+                              onChange={(e) => handleUpdateDealField(idx, 'active', e.target.checked)}
+                              className="accent-[#00ccff]"
+                            />
+                            Active
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveDeal(idx)}
+                            className="p-1.5 text-zinc-400 hover:text-red-500 border border-zinc-800 rounded-lg"
+                            title="Delete deal"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input
+                          type="text"
+                          value={deal.tag}
+                          onChange={(e) => handleUpdateDealField(idx, 'tag', e.target.value)}
+                          placeholder="Tag (e.g. FESTIVE OFFER)"
+                          className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                        />
+                        <input
+                          type="text"
+                          value={deal.badge || ''}
+                          onChange={(e) => handleUpdateDealField(idx, 'badge', e.target.value)}
+                          placeholder="Discount Badge (e.g. SAVE 15%)"
+                          className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                        />
+                        <input
+                          type="text"
+                          value={deal.price || ''}
+                          onChange={(e) => handleUpdateDealField(idx, 'price', e.target.value)}
+                          placeholder="Price / Highlight (optional)"
+                          className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                        />
+                      </div>
+
+                      <input
+                        type="text"
+                        value={deal.title}
+                        onChange={(e) => handleUpdateDealField(idx, 'title', e.target.value)}
+                        placeholder="Deal Headline *"
+                        className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-[#00ccff]"
+                      />
+
+                      <textarea
+                        rows={2}
+                        value={deal.subtitle}
+                        onChange={(e) => handleUpdateDealField(idx, 'subtitle', e.target.value)}
+                        placeholder="Deal Subtitle / Description"
+                        className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                      />
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input
+                          type="text"
+                          value={deal.ctaText || ''}
+                          onChange={(e) => handleUpdateDealField(idx, 'ctaText', e.target.value)}
+                          placeholder="Button Text (e.g. EXPLORE LAPTOPS)"
+                          className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                        />
+                        <input
+                          type="text"
+                          value={deal.ctaLink || ''}
+                          onChange={(e) => handleUpdateDealField(idx, 'ctaLink', e.target.value)}
+                          placeholder="Button Link (e.g. /laptops or /services)"
+                          className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <input
+                          type="text"
+                          value={deal.image || ''}
+                          onChange={(e) => handleUpdateDealField(idx, 'image', e.target.value)}
+                          placeholder="Optional Image URL (leave blank for text-only deal)"
+                          className="bg-zinc-950 border border-zinc-800 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#00ccff]"
+                        />
+                        <div className="flex items-center gap-3">
+                          <label className="px-4 py-2.5 bg-zinc-950 border border-zinc-800 hover:border-[#00ccff] text-zinc-300 text-xs font-heading font-bold rounded-xl cursor-pointer">
+                            {uploadingDealIdx === idx ? 'UPLOADING...' : 'UPLOAD DEAL IMAGE'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleDealImageUpload(idx, file);
+                              }}
+                            />
+                          </label>
+                          {deal.image && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateDealField(idx, 'image', '')}
+                              className="text-xs text-red-400 hover:underline"
+                            >
+                              Remove Image (Use Text)
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

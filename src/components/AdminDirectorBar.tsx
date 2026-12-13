@@ -38,7 +38,7 @@ export const AdminDirectorBar: React.FC = () => {
         <span className="tss-director-dot" />
         <span className="tss-director-label">DIRECTOR CMS ACTIVE</span>
         <span className="tss-director-hint">
-          &bull; Press &amp; hold anything to edit text, photo, or product
+          &bull; Tap &amp; hold any product or hero for 10s to quick-edit
         </span>
       </div>
 
