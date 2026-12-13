@@ -1,7 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Heart } from "lucide-react";
 import { useOutsideClick } from "../hooks/use-outside-click";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 import { useLanguage } from "../context/LanguageContext";
 import './ExpandableCard.css';
 
@@ -18,6 +20,7 @@ export interface ProductCardData {
 export function ExpandableCardGrid({ products }: { products: ProductCardData[] }) {
   const [active, setActive] = useState<ProductCardData | null>(null);
   const { addToCart } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, t } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -158,6 +161,41 @@ export function ExpandableCardGrid({ products }: { products: ProductCardData[] }
             className="product-card cursor-pointer"
           >
             <div className="product-badge">{card.badge}</div>
+            <button
+              type="button"
+              aria-label={isInWishlist(card.id) ? "Remove from wishlist" : "Add to wishlist"}
+              title={isInWishlist(card.id) ? "Remove from Wishlist" : "Save to Wishlist"}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleWishlist({
+                  id: card.id,
+                  title: card.title,
+                  price: card.price,
+                  src: card.src,
+                  badge: card.badge,
+                });
+              }}
+              style={{
+                position: "absolute",
+                top: "16px",
+                right: "16px",
+                zIndex: 5,
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "rgba(12, 12, 18, 0.72)",
+                backdropFilter: "blur(8px)",
+                border: isInWishlist(card.id) ? "1px solid #ff3366" : "1px solid rgba(255,255,255,0.2)",
+                color: isInWishlist(card.id) ? "#ff3366" : "#ffffff",
+                cursor: "pointer",
+                transition: "transform 0.2s ease, border-color 0.2s ease",
+              }}
+            >
+              <Heart size={16} fill={isInWishlist(card.id) ? "#ff3366" : "none"} />
+            </button>
             <motion.div layoutId={`image-${card.title}-${id}`} style={{ overflow: 'hidden', flexShrink: 0 }}>
               <img src={card.src} alt={card.title} className="product-img" />
             </motion.div>

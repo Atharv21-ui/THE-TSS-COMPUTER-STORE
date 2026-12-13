@@ -7,7 +7,7 @@ import './GlobalPressHoldEditor.css';
 export const AdminDirectorBar: React.FC = () => {
   const { isAdmin, editModeEnabled, setEditModeEnabled, overrides, resetPageOverrides } =
     useAdminEdit();
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(true);
   const location = useLocation();
   const navigate = useNavigate();
 

@@ -8,6 +8,7 @@ import FloatingInput from '../components/FloatingInput';
 import { CheckCircle, ShieldCheck, Trash2, Shield, CreditCard, Smartphone, Building, Download, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { auth } from '../config/firebase';
 import { useLanguage } from '../context/LanguageContext';
 import { downloadInvoiceDOCX, downloadInvoicePDF } from '../lib/invoiceGenerator';
 import type { InvoiceOrderData } from '../lib/invoiceGenerator';
@@ -111,10 +112,10 @@ export default function Checkout() {
             if (verifyRes.success) {
               const orderPayload = {
                 orderId: response.razorpay_order_id || `ORD-${Date.now().toString(36).toUpperCase()}`,
-                userId: user?.uid || 'guest',
+                userId: auth.currentUser?.uid || user?.id || user?.uid || 'guest',
                 customerName: `${firstName} ${lastName}`.trim() || user?.name || 'Valued Customer',
-                customerEmail: user?.email || 'customer@example.com',
-                customerPhone: '',
+                customerEmail: user?.email || auth.currentUser?.email || 'customer@example.com',
+                customerPhone: user?.phone || '',
                 shippingAddress: `${address}, ${city}, ${postalCode}`.trim(),
                 items: cartItems.map(item => ({
                   id: item.id,

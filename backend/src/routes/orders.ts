@@ -48,6 +48,41 @@ router.get('/', authenticateToken, requireAdmin, async (req: AuthRequest, res: R
   }
 });
 
+// GET /api/orders/my-orders - Fetch orders for the authenticated user
+router.get('/my-orders', authenticateToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+
+    const snapshot = await ordersCollection.where('userId', '==', req.user.id).get();
+    const myOrders: any[] = [];
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      let formattedDate = new Date().toISOString();
+      if (data.createdAt && typeof data.createdAt.toDate === 'function') {
+        formattedDate = data.createdAt.toDate().toISOString();
+      } else if (data.createdAt) {
+        formattedDate = String(data.createdAt);
+      }
+      myOrders.push({
+        ...data,
+        _id: doc.id,
+        id: doc.id,
+        createdAt: formattedDate,
+      });
+    });
+
+    myOrders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    res.set('Cache-Control', 'no-store');
+    res.json(myOrders);
+  } catch (error: any) {
+    console.error('Error fetching user orders:', error);
+    res.status(500).json({ message: 'Failed to fetch your orders', error: error.message });
+  }
+});
+
 import { productsCollection } from '../models/Product';
 import { db } from '../config/firebase';
 

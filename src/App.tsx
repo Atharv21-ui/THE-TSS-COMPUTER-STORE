@@ -19,6 +19,7 @@ import Account from './pages/Account';
 import AdminDashboard from './pages/AdminDashboard';
 import RelatedProducts from './pages/RelatedProducts';
 import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AdminEditProvider } from './context/AdminEditContext';
@@ -31,6 +32,7 @@ function App() {
       <LanguageProvider>
         <SiteSettingsProvider>
         <AdminEditProvider>
+        <WishlistProvider>
         <CartProvider>
       <Routes>
         <Route path="/" element={<Layout />}>
@@ -54,6 +56,7 @@ function App() {
         <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
       </CartProvider>
+      </WishlistProvider>
       </AdminEditProvider>
       </SiteSettingsProvider>
       </LanguageProvider>

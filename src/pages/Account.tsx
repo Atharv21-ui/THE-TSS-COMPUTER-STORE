@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { User as UserIcon, Shield, Package, Settings, LogOut, Key } from 'lucide-react';
+import { User as UserIcon, Shield, Package, Settings, LogOut, Key, Heart, ShoppingCart, Trash2, Check } from 'lucide-react';
 import AnimatedButton from '../components/AnimatedButton';
 import ArrowButton from '../components/ArrowButton';
 import FloatingInput from '../components/FloatingInput';
@@ -9,12 +9,15 @@ import { api } from '../lib/api';
 import { auth, googleProvider } from '../config/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
 import { useLanguage } from '../context/LanguageContext';
+import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import { downloadInvoiceDOCX, downloadInvoicePDF } from '../lib/invoiceGenerator';
 import type { InvoiceOrderData } from '../lib/invoiceGenerator';
 
 interface UserProfile {
   name?: string;
   email: string;
+  phone?: string;
   role: 'user' | 'admin';
   address?: string;
   savedPaymentMethod?: {
@@ -27,16 +30,70 @@ interface UserProfile {
 export default function Account() {
   const navigate = useNavigate();
   const { formatPrice, t } = useLanguage();
+  const { addToCart } = useCart();
+  const { wishlistItems, removeFromWishlist, wishlistCount } = useWishlist();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'settings'>('profile');
-  
+  const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'wishlist' | 'settings'>('profile');
+
+  // Edit Profile State
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editAddress, setEditAddress] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
+
+  // Real Firebase Orders State
+  const [myOrders, setMyOrders] = useState<InvoiceOrderData[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+
   // Interactive Settings State
   const [notifications, setNotifications] = useState({ order: true, marketing: false });
 
-  const handleEditProfile = () => alert('Profile editing mode activated. (Implementation pending)');
-  const handleTrackOrder = (orderId: string) => alert(`Connecting to logistics provider...\nOrder ${orderId} Status: Out for Delivery in Neo San Francisco`);
+  const handleEditProfile = () => {
+    setEditName(user?.name || '');
+    setEditPhone(user?.phone || '');
+    setEditAddress(user?.address || '');
+    setProfileMessage('');
+    setIsEditingProfile(true);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileMessage('');
+    try {
+      const updated = await api.put<UserProfile>('/users/me/profile', {
+        name: editName.trim(),
+        phone: editPhone.trim(),
+        address: editAddress.trim(),
+      });
+      setUser((prev) => (prev ? { ...prev, ...updated } : updated));
+      setIsEditingProfile(false);
+      setProfileMessage('Profile updated in Firebase!');
+      window.setTimeout(() => setProfileMessage(''), 4000);
+    } catch (err: any) {
+      setProfileMessage(err?.message || 'Failed to save profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const loadMyOrders = async () => {
+    setLoadingOrders(true);
+    try {
+      const data = await api.get<InvoiceOrderData[]>('/orders/my-orders');
+      setMyOrders(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Error loading user orders:', err);
+      setMyOrders([]);
+    } finally {
+      setLoadingOrders(false);
+    }
+  };
+
   const handleInvoicePDF = (order: InvoiceOrderData) => downloadInvoicePDF(order);
   const handleInvoiceDOCX = (order: InvoiceOrderData) => downloadInvoiceDOCX(order);
   // Login Form State
@@ -63,6 +120,7 @@ export default function Account() {
         const profile = await api.get<UserProfile>('/auth/me');
         setUser(profile);
         setIsLoggedIn(true);
+        loadMyOrders();
       } catch (err) {
         // Not logged in or session expired
       }
@@ -81,8 +139,9 @@ export default function Account() {
     );
   }, []);
 
-  const handleTabChange = (tab: 'profile' | 'orders' | 'settings') => {
+  const handleTabChange = (tab: 'profile' | 'orders' | 'wishlist' | 'settings') => {
     if (tab === activeTab) return;
+    if (tab === 'orders') loadMyOrders();
     
     gsap.to('.account-tab-content', {
       opacity: 0,
@@ -367,7 +426,13 @@ export default function Account() {
               onClick={() => handleTabChange('orders')}
               style={{ background: 'none', border: 'none', color: activeTab === 'orders' ? 'var(--accent-color)' : 'var(--card-text)', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
             >
-              <Package size={18} /> Order Log
+              <Package size={18} /> Order Log ({myOrders.length})
+            </button>
+            <button 
+              onClick={() => handleTabChange('wishlist')}
+              style={{ background: 'none', border: 'none', color: activeTab === 'wishlist' ? 'var(--accent-color)' : 'var(--card-text)', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', letterSpacing: '1px', textTransform: 'uppercase', transition: 'color 0.3s' }}
+            >
+              <Heart size={18} /> Wishlist ({wishlistCount})
             </button>
             <button 
               onClick={() => handleTabChange('settings')}
@@ -398,40 +463,99 @@ export default function Account() {
                   <h2 className="title font-heading" style={{ fontSize: '2.5rem' }}>IDENTITY PROFILE</h2>
                 </div>
               </div>
-              
-              <div className="stagger-text" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px' }}>
-                <div>
-                  <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Primary Email</label>
-                  <p style={{ fontSize: '16px', marginTop: '5px' }}>{user?.email}</p>
+
+              {profileMessage && (
+                <div style={{ marginBottom: '20px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(0, 204, 255, 0.12)', border: '1px solid var(--accent-color)', color: 'var(--accent-color)', fontSize: '13px', fontWeight: 700 }}>
+                  {profileMessage}
                 </div>
-                <div>
-                  <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Role Clearance</label>
-                  <p style={{ fontSize: '16px', marginTop: '5px', textTransform: 'capitalize' }}>{user?.role}</p>
-                </div>
-                <div>
-                  <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Default Shipping</label>
-                  <p style={{ fontSize: '16px', marginTop: '5px', lineHeight: '1.5' }}>{user?.address || 'No address stored'}</p>
-                </div>
-                <div>
-                  <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Security Status</label>
-                  <p style={{ fontSize: '16px', marginTop: '5px', display: 'flex', alignItems: 'center', gap: '8px', color: '#00ff00' }}>
-                    <Shield size={16} /> 2FA Enabled
-                  </p>
-                </div>
-              </div>
-              
-              <div className="stagger-text flex gap-4" style={{ marginTop: '40px' }}>
-                <ArrowButton text="EDIT PROFILE" onClick={handleEditProfile} />
-                
-                {user?.role === 'admin' && (
-                  <button 
-                    onClick={() => navigate('/admin')}
-                    className="flex items-center gap-2 px-6 py-3 bg-[var(--accent-color)] text-black font-heading text-xs font-bold tracking-wider rounded hover:opacity-90 transition-opacity"
-                  >
-                    <Key size={14} /> ENTER CMS DASHBOARD
-                  </button>
-                )}
-              </div>
+              )}
+
+              {isEditingProfile ? (
+                <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <FloatingInput
+                    label="Full Name"
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                  />
+                  <FloatingInput
+                    label="Phone / WhatsApp Number"
+                    type="tel"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                  />
+                  <FloatingInput
+                    label="Default Shipping Address"
+                    isTextArea
+                    rows={3}
+                    value={editAddress}
+                    onChange={(e) => setEditAddress(e.target.value)}
+                  />
+                  <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '8px' }}>
+                    <button
+                      type="submit"
+                      disabled={savingProfile}
+                      className="btn-solid"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 24px', fontWeight: 700 }}
+                    >
+                      <Check size={16} />
+                      {savingProfile ? 'SAVING...' : 'SAVE PROFILE'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingProfile(false)}
+                      style={{ padding: '12px 20px', borderRadius: '6px', border: '1px solid var(--card-border)', color: 'var(--text-main)', fontFamily: 'var(--font-heading)', fontSize: '12px', fontWeight: 700 }}
+                    >
+                      CANCEL
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div className="stagger-text" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px' }}>
+                    <div>
+                      <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Full Name</label>
+                      <p style={{ fontSize: '16px', marginTop: '5px' }}>{user?.name || 'Not set'}</p>
+                    </div>
+                    <div>
+                      <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Primary Email</label>
+                      <p style={{ fontSize: '16px', marginTop: '5px' }}>{user?.email}</p>
+                    </div>
+                    <div>
+                      <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Phone Number</label>
+                      <p style={{ fontSize: '16px', marginTop: '5px' }}>{user?.phone || 'No phone stored'}</p>
+                    </div>
+                    <div>
+                      <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Default Shipping</label>
+                      <p style={{ fontSize: '16px', marginTop: '5px', lineHeight: '1.5' }}>{user?.address || 'No address stored'}</p>
+                    </div>
+                    <div>
+                      <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Role Clearance</label>
+                      <p style={{ fontSize: '16px', marginTop: '5px', textTransform: 'capitalize' }}>{user?.role}</p>
+                    </div>
+                    <div>
+                      <label className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Cloud Sync</label>
+                      <p style={{ fontSize: '16px', marginTop: '5px', display: 'flex', alignItems: 'center', gap: '8px', color: '#00ff88' }}>
+                        <Shield size={16} /> Firebase Synced
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="stagger-text flex gap-4 flex-wrap" style={{ marginTop: '40px' }}>
+                    <ArrowButton text="EDIT PROFILE" onClick={handleEditProfile} />
+                    
+                    {user?.role === 'admin' && (
+                      <button 
+                        onClick={() => navigate('/admin')}
+                        className="flex items-center gap-2 px-6 py-3 bg-[var(--accent-color)] text-black font-heading text-xs font-bold tracking-wider rounded hover:opacity-90 transition-opacity"
+                      >
+                        <Key size={14} /> ENTER CMS DASHBOARD
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </>
           )}
 
@@ -443,96 +567,129 @@ export default function Account() {
                 </div>
               </div>
               
-              <div className="stagger-text" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Mock Order 1 */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px' }}>
-                  <div>
-                    <span className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Order #TSS-8892-X</span>
-                    <h4 style={{ fontSize: '16px', margin: '5px 0' }}>TSS Blade X1 (Cyber Blue)</h4>
-                    <span style={{ fontSize: '12px', color: '#00ff00' }}>● Delivered on 12.01.2025</span>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '10px' }}>₹1,24,999.00</div>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <AnimatedButton text="TRACK" className="outline-variant" onClick={() => handleTrackOrder('TSS-8892-X')} />
-                      <AnimatedButton
-                        text="PDF"
-                        className="outline-variant"
-                        onClick={() => handleInvoicePDF({
-                          orderId: 'TSS-8892-X',
-                          customerName: user?.name || 'Valued Customer',
-                          customerEmail: user?.email || '',
-                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
-                          date: '12.01.2025',
-                          status: 'Delivered',
-                          paymentStatus: 'Paid',
-                          totalAmount: 124999,
-                          items: [{ title: 'TSS Blade X1 (Cyber Blue)', price: 124999, quantity: 1 }]
-                        })}
-                      />
-                      <AnimatedButton
-                        text="DOCX"
-                        className="outline-variant"
-                        onClick={() => handleInvoiceDOCX({
-                          orderId: 'TSS-8892-X',
-                          customerName: user?.name || 'Valued Customer',
-                          customerEmail: user?.email || '',
-                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
-                          date: '12.01.2025',
-                          status: 'Delivered',
-                          paymentStatus: 'Paid',
-                          totalAmount: 124999,
-                          items: [{ title: 'TSS Blade X1 (Cyber Blue)', price: 124999, quantity: 1 }]
-                        })}
-                      />
-                    </div>
-                  </div>
+              {loadingOrders ? (
+                <div className="font-heading text-xs tracking-widest text-zinc-500 py-12 text-center animate-pulse">
+                  LOADING FIREBASE ORDERS...
                 </div>
+              ) : myOrders.length === 0 ? (
+                <div style={{ padding: '40px 20px', textAlign: 'center', border: '1px solid var(--card-border)', borderRadius: '10px' }}>
+                  <p className="text-muted" style={{ marginBottom: '18px' }}>You haven&apos;t placed any orders yet.</p>
+                  <ArrowButton text="SHOP NOW" onClick={() => navigate('/')} />
+                </div>
+              ) : (
+                <div className="stagger-text" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  {myOrders.map((order, idx) => {
+                    const code = order.orderId || order.id || order._id || `ORDER-${idx + 1}`;
+                    const firstTitle =
+                      order.items && order.items.length > 0
+                        ? order.items.map((it) => `${it.title} (x${it.quantity || 1})`).join(', ')
+                        : order.item || 'TSS Hardware Order';
+                    const totalVal = Number(order.totalAmount ?? order.total ?? 0);
+                    const dateDisplay = order.createdAt
+                      ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                      : order.date || '';
 
-                {/* Mock Order 2 */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '8px' }}>
-                  <div>
-                    <span className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>Order #TSS-7104-Y</span>
-                    <h4 style={{ fontSize: '16px', margin: '5px 0' }}>Quantum Mechanical Keyboard</h4>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>● Delivered on 08.15.2025</span>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '10px' }}>₹14,999.00</div>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <AnimatedButton
-                        text="INVOICE PDF"
-                        className="outline-variant"
-                        onClick={() => handleInvoicePDF({
-                          orderId: 'TSS-7104-Y',
-                          customerName: user?.name || 'Valued Customer',
-                          customerEmail: user?.email || '',
-                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
-                          date: '08.15.2025',
-                          status: 'Delivered',
-                          paymentStatus: 'Paid',
-                          totalAmount: 14999,
-                          items: [{ title: 'Quantum Mechanical Keyboard', price: 14999, quantity: 1 }]
-                        })}
-                      />
-                      <AnimatedButton
-                        text="INVOICE DOCX"
-                        className="outline-variant"
-                        onClick={() => handleInvoiceDOCX({
-                          orderId: 'TSS-7104-Y',
-                          customerName: user?.name || 'Valued Customer',
-                          customerEmail: user?.email || '',
-                          shippingAddress: user?.address || 'Jhansi, Uttar Pradesh',
-                          date: '08.15.2025',
-                          status: 'Delivered',
-                          paymentStatus: 'Paid',
-                          totalAmount: 14999,
-                          items: [{ title: 'Quantum Mechanical Keyboard', price: 14999, quantity: 1 }]
-                        })}
-                      />
-                    </div>
-                  </div>
+                    return (
+                      <div
+                        key={code}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '16px',
+                          padding: '20px',
+                          background: 'var(--card-bg)',
+                          border: '1px solid var(--card-border)',
+                          borderRadius: '10px',
+                        }}
+                      >
+                        <div style={{ flex: '1 1 260px' }}>
+                          <span className="text-muted" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                            Order #{code} {dateDisplay ? `• ${dateDisplay}` : ''}
+                          </span>
+                          <h4 style={{ fontSize: '15px', margin: '6px 0', fontWeight: 700 }}>{firstTitle}</h4>
+                          <span style={{ fontSize: '12px', color: order.status === 'Delivered' ? '#00ff88' : 'var(--accent-color)' }}>
+                            ● {order.status || 'Processing'} ({order.paymentStatus || 'Paid'})
+                          </span>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontWeight: 'bold', marginBottom: '10px', fontSize: '16px' }}>{formatPrice(totalVal)}</div>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                            <AnimatedButton text="PDF" className="outline-variant" onClick={() => handleInvoicePDF(order)} />
+                            <AnimatedButton text="DOCX" className="outline-variant" onClick={() => handleInvoiceDOCX(order)} />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+
+          {activeTab === 'wishlist' && (
+            <>
+              <div className="price-title-row" style={{ marginBottom: '30px' }}>
+                <div className="title-area stagger-text">
+                  <h2 className="title font-heading" style={{ fontSize: '2.5rem' }}>WISHLIST</h2>
                 </div>
               </div>
+
+              {wishlistItems.length === 0 ? (
+                <div style={{ padding: '40px 20px', textAlign: 'center', border: '1px solid var(--card-border)', borderRadius: '10px' }}>
+                  <p className="text-muted" style={{ marginBottom: '18px' }}>Your wishlist is empty. Tap the heart icon on any product to save it to your Firebase account.</p>
+                  <ArrowButton text="EXPLORE PRODUCTS" onClick={() => navigate('/')} />
+                </div>
+              ) : (
+                <div className="stagger-text" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {wishlistItems.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '16px',
+                        flexWrap: 'wrap',
+                        padding: '16px',
+                        background: 'var(--card-bg)',
+                        border: '1px solid var(--card-border)',
+                        borderRadius: '10px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 240px' }}>
+                        <img src={item.src} alt={item.title} style={{ width: '72px', height: '56px', objectFit: 'cover', borderRadius: '6px' }} />
+                        <div>
+                          <h4 className="font-heading" style={{ fontSize: '14px', margin: 0 }}>{item.title}</h4>
+                          <div style={{ color: 'var(--accent-color)', fontWeight: 700, marginTop: '4px' }}>{formatPrice(item.price)}</div>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addToCart({ id: item.id, title: item.title, price: item.price, src: item.src });
+                            removeFromWishlist(item.id);
+                          }}
+                          className="btn-solid"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '9px 14px', fontSize: '11px', fontWeight: 700 }}
+                        >
+                          <ShoppingCart size={13} /> MOVE TO CART
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFromWishlist(item.id)}
+                          aria-label="Remove from wishlist"
+                          style={{ padding: '9px', borderRadius: '6px', border: '1px solid var(--card-border)', color: '#ef4444' }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </>
           )}
 

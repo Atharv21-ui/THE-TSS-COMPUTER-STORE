@@ -19,42 +19,37 @@
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--card-border);
   border-bottom: 1px solid var(--card-border);
-  padding: 10px 60px;
+  padding: 10px 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 
 .sf-subnav-pills {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.sf-subnav-pills::-webkit-scrollbar {
-  display: none;
 }
 
 .sf-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 16px;
+  padding: 6px 13px;
   border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-main);
-  background: transparent;
+  background: var(--card-bg);
   border: 1px solid var(--card-border);
   transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   text-decoration: none;
@@ -152,27 +147,39 @@
   z-index: 0;
 }
 
+@keyframes sfSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .sf-hero-grid {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
-  gap: 40px;
-  min-height: 390px;
+  gap: 36px;
+  min-height: 340px;
+  animation: sfSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sf-hero-grid.sf-hero-text-only {
   grid-template-columns: 1fr;
-  min-height: 340px;
-  padding: 20px 0;
+  min-height: 300px;
+  padding: 16px 0;
 }
 
 .sf-hero-info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: 14px;
 }
 
 .sf-deal-badges {
@@ -188,9 +195,9 @@
   padding: 5px 12px;
   border-radius: 4px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
   transition: background-color 0.5s ease;
 }
@@ -202,16 +209,17 @@
   padding: 4px 12px;
   border-radius: 4px;
   font-family: var(--font-heading);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
 }
 
 .sf-hero-title {
-  font-size: clamp(1.7rem, 3.2vw, 3rem);
+  font-size: clamp(1.35rem, 2.3vw, 2.15rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
   color: var(--text-main);
   text-transform: uppercase;
 }
@@ -232,7 +240,7 @@
 
 .sf-hero-price {
   font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  font-size: clamp(1.3rem, 2vw, 1.85rem);
   font-weight: 800;
   color: var(--accent-color);
   transition: color 0.5s ease;
@@ -274,20 +282,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 380px;
+  height: 320px;
 }
 
 .sf-hero-img {
   width: 100%;
-  max-width: 540px;
-  max-height: 360px;
+  max-width: 460px;
+  max-height: 310px;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: 14px;
+  mix-blend-mode: multiply;
   will-change: transform, opacity;
-  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.16));
 }
 
 .dark .sf-hero-img {
+  mix-blend-mode: normal;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 10px;
   filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.7));
 }
 
@@ -548,11 +560,12 @@
 }
 
 .sf-section-heading {
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  font-size: clamp(1.3rem, 2.1vw, 1.85rem);
+  line-height: 1.25;
   text-transform: uppercase;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   color: var(--text-main);
 }
 

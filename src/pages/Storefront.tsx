@@ -123,7 +123,7 @@ export default function Storefront() {
     };
   }, []);
 
-  // Auto-rotate hero slides
+  // Auto-rotate hero deal & laptop cards smoothly like Amazon (every 4.5s)
   useEffect(() => {
     if (isPaused || heroSlides.length <= 1) return;
     const timer = window.setInterval(() => {
@@ -132,7 +132,7 @@ export default function Storefront() {
         applyAccentColor(HERO_ACCENT_PALETTE[next % HERO_ACCENT_PALETTE.length]);
         return next;
       });
-    }, 6000);
+    }, 4500);
     return () => window.clearInterval(timer);
   }, [isPaused, heroSlides.length]);
 
@@ -314,6 +314,7 @@ export default function Storefront() {
 
               {activeSlide.kind === 'deal' ? (
                 <div
+                  key={`hero-deal-${activeSlide.deal.id}`}
                   data-hero-deal-id={activeSlide.deal.id}
                   className={activeSlide.deal.image ? 'sf-hero-grid' : 'sf-hero-grid sf-hero-text-only'}
                 >
@@ -371,7 +372,7 @@ export default function Storefront() {
                   )}
                 </div>
               ) : (
-                <div className="sf-hero-grid" data-product-id={activeSlide.laptop.id}>
+                <div key={`hero-laptop-${activeSlide.laptop.id}`} className="sf-hero-grid" data-product-id={activeSlide.laptop.id}>
                   <div className="sf-hero-info">
                     <div className="sf-deal-badges">
                       <span className="sf-deal-tag">
