@@ -41,10 +41,15 @@
   gap: 12px;
 }
 
+.sm-logo-svg {
+  width: 30px;
+  height: 30px;
+}
+
 .sm-brand-name {
-  font-size: 14px;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: 1.4px;
+  letter-spacing: 1.8px;
   white-space: nowrap;
 }
 
@@ -160,12 +165,17 @@
     gap: 8px;
   }
 
+  .sm-logo-svg {
+    width: 24px;
+    height: 24px;
+  }
+
   .sm-brand-name {
-    font-size: 10.5px;
-    letter-spacing: 0.6px;
+    font-size: 12.5px;
+    letter-spacing: 0.7px;
     white-space: normal;
     line-height: 1.15;
-    max-width: 145px;
+    max-width: 170px;
   }
 
   .sm-controls-group {

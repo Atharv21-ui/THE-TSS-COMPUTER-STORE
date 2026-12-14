@@ -3,9 +3,18 @@ import { productsCollection, IProduct } from '../models/Product';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth';
 import { upload } from '../middleware/upload';
 import { FieldValue, Query } from 'firebase-admin/firestore';
-import { sanitizeString, sanitizePositiveNumber, sanitizePrice } from '../utils/sanitize';
+import { sanitizeString, sanitizePositiveNumber, sanitizePrice, decodeHTML } from '../utils/sanitize';
 
 const router = Router();
+
+function cleanLegacyProductFields(data: any) {
+  return {
+    ...data,
+    title: typeof data.title === 'string' ? decodeHTML(data.title) : data.title,
+    badge: typeof data.badge === 'string' ? decodeHTML(data.badge) : data.badge,
+    description: typeof data.description === 'string' ? decodeHTML(data.description) : data.description,
+  };
+}
 
 // Get all products (with optional category filter)
 router.get('/', async (req: Request, res: Response) => {
@@ -19,7 +28,7 @@ router.get('/', async (req: Request, res: Response) => {
 
     const snapshot = await query.get();
     const products = snapshot.docs.map(doc => ({
-      ...doc.data(),
+      ...cleanLegacyProductFields(doc.data()),
       _id: doc.id,
       id: doc.id, // Always preserve real Firestore doc ID
     }));
@@ -46,7 +55,7 @@ router.get('/:id', async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Product not found' });
     }
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.json({ ...docRef.data(), _id: docRef.id, id: docRef.id });
+    res.json({ ...cleanLegacyProductFields(docRef.data()), _id: docRef.id, id: docRef.id });
   } catch (error: any) {
     res.status(500).json({ message: 'Error fetching product details', error: error.message });
   }
@@ -162,7 +171,7 @@ router.put('/:id', authenticateToken, requireAdmin, upload.single('image'), asyn
     // Fetch updated data to return
     const updatedSnap = await docRef.get();
     res.set('Cache-Control', 'no-store');
-    res.json({ ...updatedSnap.data(), _id: updatedSnap.id, id: updatedSnap.id });
+    res.json({ ...cleanLegacyProductFields(updatedSnap.data()), _id: updatedSnap.id, id: updatedSnap.id });
   } catch (error: any) {
     res.status(500).json({ message: 'Error updating product', error: error.message });
   }

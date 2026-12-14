@@ -179,6 +179,8 @@ export default function AdminDashboard() {
 
   // Editing State
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [productSearch, setProductSearch] = useState('');
+  const [productCategoryFilter, setProductCategoryFilter] = useState<string>('all');
 
   // Orders State
   const [orders, setOrders] = useState<Order[]>([]);
@@ -630,6 +632,19 @@ export default function AdminDashboard() {
   };
 
   const chartData = getSvgPath(currentStats.trend);
+
+  const filteredAdminProducts = products.filter((p) => {
+    const matchesCat =
+      productCategoryFilter === 'all' ||
+      (p.category || '').toLowerCase() === productCategoryFilter;
+    const q = productSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      (p.title || '').toLowerCase().includes(q) ||
+      (p.badge || '').toLowerCase().includes(q) ||
+      (p.category || '').toLowerCase().includes(q);
+    return matchesCat && matchesQuery;
+  });
 
   return (
     <div className="min-h-screen bg-[#030303] bg-gradient-to-b from-[#05070a] to-[#020203] text-zinc-100 pt-28 px-4 sm:px-8 pb-16">

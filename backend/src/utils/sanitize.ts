@@ -16,15 +16,37 @@ export const escapeHTML = (str: string): string => {
 };
 
 /**
- * Ensures the input is a clean, escaped string.
- * Prevents NoSQL object injection by coercing input to string.
+ * Decodes legacy HTML entities (including double-escaped ones like &amp;amp;)
+ */
+export const decodeHTML = (str: string): string => {
+  let prev = '';
+  let current = str;
+  let guard = 0;
+  while (current !== prev && guard < 5) {
+    prev = current;
+    current = current
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#x27;|&#39;/gi, "'")
+      .replace(/&#x2F;|&#47;/gi, '/');
+    guard++;
+  }
+  return current;
+};
+
+/**
+ * Ensures the input is a clean plain-text string for JSON/Firestore storage.
+ * Prevents NoSQL object injection by coercing input to string and stripping control characters.
+ * React JSX handles HTML output escaping automatically on render.
  */
 export const sanitizeString = (input: any, maxLength = 1000): string => {
   if (input === undefined || input === null) return '';
-  
-  // Coerce to string and truncate to prevent DoS via huge inputs
-  const str = String(input).slice(0, maxLength);
-  return escapeHTML(str.trim());
+
+  const raw = typeof input === 'object' ? '' : String(input);
+  const cleaned = decodeHTML(raw.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')).trim();
+  return cleaned.slice(0, maxLength);
 };
 
 /**

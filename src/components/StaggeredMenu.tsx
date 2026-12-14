@@ -453,7 +453,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             }} 
             style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--card-text)' }}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: 'var(--accent-color, #00ccff)', flexShrink: 0 }}>
+            <svg className="sm-logo-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ color: 'var(--accent-color, #00ccff)', flexShrink: 0 }}>
               <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
               <line x1="12" y1="22" x2="12" y2="12"></line>
               <line x1="22" y1="8.5" x2="12" y2="12"></line>
