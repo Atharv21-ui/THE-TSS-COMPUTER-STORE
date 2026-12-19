@@ -50,9 +50,9 @@
 }
 
 .sm-brand-name {
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 800;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.6px;
   white-space: nowrap;
 }
 
@@ -173,11 +173,11 @@
   }
 
   .sm-brand-name {
-    font-size: 12.5px;
-    letter-spacing: 0.7px;
+    font-size: 14px;
+    letter-spacing: 0.6px;
     white-space: normal;
     line-height: 1.15;
-    max-width: 170px;
+    max-width: 190px;
   }
 
   .sm-controls-group {

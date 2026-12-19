@@ -454,8 +454,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             }} 
             style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--card-text)' }}
           >
-            <img src={tssLogo} alt="Technical Server Systems" className="sm-logo-img" />
-            <span className="font-heading sm-brand-name">TECHNICAL SERVER SHOP</span>
+            <img src={tssLogo} alt="TSS Computer Online Store" className="sm-logo-img" />
+            <span className="font-heading sm-brand-name">TSS COMPUTER ONLINE STORE</span>
           </Link>
 
           {!shouldHideControls && (
