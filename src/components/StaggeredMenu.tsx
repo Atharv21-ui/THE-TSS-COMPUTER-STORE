@@ -5,6 +5,7 @@ import { Search, Sun, Moon } from 'lucide-react';
 import { GooeyInput } from './ui/gooey-input';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import tssLogo from '../assets/png/tss_logo.png';
 import './StaggeredMenu.css';
 
 export interface StaggeredMenuItem {
@@ -451,14 +452,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               window.scrollTo(0, 0);
               closeMenu(); 
             }} 
-            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--card-text)' }}
+            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--card-text)' }}
           >
-            <svg className="sm-logo-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ color: 'var(--accent-color, #00ccff)', flexShrink: 0 }}>
-              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
-              <line x1="12" y1="22" x2="12" y2="12"></line>
-              <line x1="22" y1="8.5" x2="12" y2="12"></line>
-              <line x1="2" y1="8.5" x2="12" y2="12"></line>
-            </svg>
+            <img src={tssLogo} alt="Technical Server Systems" className="sm-logo-img" />
             <span className="font-heading sm-brand-name">TECHNICAL SERVER SHOP</span>
           </Link>
 

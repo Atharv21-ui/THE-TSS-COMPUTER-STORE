@@ -11,6 +11,7 @@ import { useSEO } from '../hooks/useSEO';
 import StructuredData from './StructuredData';
 import GlobalPressHoldEditor from './GlobalPressHoldEditor';
 import AdminDirectorBar from './AdminDirectorBar';
+import tssLogo from '../assets/png/tss_logo.png';
 
 const TwitterIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
@@ -188,9 +189,10 @@ export default function Layout() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }} 
-            style={{ textDecoration: 'none', color: 'inherit' }}
+            style={{ textDecoration: 'none', color: 'inherit', display: 'inline-flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}
           >
-            <h2 className="footer-logo font-heading" style={{ fontSize: '1.4rem', cursor: 'pointer' }}>{settings.storeName}</h2>
+            <img src={tssLogo} alt="Technical Server Systems" style={{ height: '54px', width: 'auto', objectFit: 'contain' }} />
+            <h2 className="footer-logo font-heading" style={{ fontSize: '1.3rem', cursor: 'pointer', margin: 0 }}>{settings.storeName}</h2>
           </Link>
           <p className="text-muted" style={{ fontSize: '12px', lineHeight: '1.6' }}>
             {settings.storeTagline || t('footer.desc')}

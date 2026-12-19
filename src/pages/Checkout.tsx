@@ -91,7 +91,7 @@ export default function Checkout() {
         currency: currency,
         name: 'TSS COMPUTERS',
         description: 'High Performance Hardware Order',
-        image: '/favicon.svg',
+        image: '/logo.png',
         order_id: order_id,
         prefill: {
           name: `${firstName} ${lastName}`.trim() || user?.name || '',

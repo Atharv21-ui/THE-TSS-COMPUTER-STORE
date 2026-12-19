@@ -41,9 +41,12 @@
   gap: 12px;
 }
 
-.sm-logo-svg {
-  width: 30px;
-  height: 30px;
+.sm-logo-img {
+  display: block;
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .sm-brand-name {
@@ -165,9 +168,8 @@
     gap: 8px;
   }
 
-  .sm-logo-svg {
-    width: 24px;
-    height: 24px;
+  .sm-logo-img {
+    height: 36px;
   }
 
   .sm-brand-name {
